@@ -1,6 +1,6 @@
 # matiz-themes
 
-iTerm2, VS Code and Zed themes generated from your current macOS wallpaper by [matiz](https://github.com/VictorHumberto01/matiz), so your editors and terminal match.
+iTerm2, VS Code, Zed and Neovim themes generated from your current macOS wallpaper by [matiz](https://github.com/VictorHumberto01/matiz), so your editors and terminal match.
 
 The project was previously called img2iterm-extensions; see [Migrating from img2iterm](#migrating-from-img2iterm).
 
@@ -9,6 +9,7 @@ Nothing runs when the apps are closed:
 - **iTerm2**: a dynamic profile, kept in sync by an iTerm2 AutoLaunch script, only while iTerm2 is open. No shell startup logic needed.
 - **VS Code / VSCodium**: an extension that adds the theme **Matiz Wallpaper** and updates it when the wallpaper changes, only while the editor is open.
 - **Zed**: a generator that writes `~/.config/zed/themes/matiz.json` when the wallpaper changes, only while Zed is open. Zed reloads the theme file as soon as it changes.
+- **Neovim**: the colorscheme **matiz**, which follows the wallpaper while Neovim runs.
 
 ## Table of Contents
 
@@ -18,6 +19,7 @@ Nothing runs when the apps are closed:
 - [iTerm2](#iterm2)
 - [VS Code / VSCodium](#vs-code--vscodium)
 - [Zed](#zed)
+- [Neovim](#neovim)
 - [Notes](#notes)
 - [Migrating from img2iterm](#migrating-from-img2iterm)
 - [Development](#development)
@@ -49,6 +51,7 @@ iterm/install.sh
 codium --install-extension matiz-wallpaper-theme-*.vsix   # or: code --install-extension ...
 
 # Zed: add the server below to ~/.config/zed/settings.json (see "Zed")
+# Neovim: add the plugin to your plugin manager (see "Neovim")
 ```
 
 Then:
@@ -56,6 +59,7 @@ Then:
 - **iTerm2**: follow the steps the installer prints: set **Matiz Wallpaper** as the default profile and remove `matiz` from your shell startup file.
 - **VS Code / VSCodium**: run **Matiz: Use Wallpaper Theme** from the command palette (`cmd-shift-p`). From then on the theme follows the wallpaper.
 - **Zed**: add the `context_servers` entry from [Automatic updates](#automatic-updates-in-zed) to your settings, then select **Matiz Wallpaper** in the theme selector (`cmd-k cmd-t`). From then on the theme follows the wallpaper.
+- **Neovim**: run `:colorscheme matiz`.
 
 ## How it works
 
@@ -254,9 +258,60 @@ zed/matiz-zed.js [options] [-- <matiz flags>]
 
 The file is only rewritten when its contents change.
 
+## Neovim
+
+The repository is also a Neovim plugin: `colors/matiz.lua` and `lua/matiz/`. It renders the palette with the same roles and code colors as the VS Code and Zed themes, covering the editor UI, Tree-sitter captures, LSP semantic tokens, diagnostics and common plugins (Telescope, Snacks, blink.cmp, which-key, gitsigns, Neo-tree, flash, render-markdown). The integrated terminal gets the exact matiz palette.
+
+It is written in Lua, so Neovim does not need Node.js. `test/nvim-parity.sh` checks that it builds exactly the same colors as the JavaScript code.
+
+### Install
+
+With [lazy.nvim](https://github.com/folke/lazy.nvim):
+
+```lua
+{
+  "VictorHumberto01/matiz-themes",
+  main = "matiz",
+  lazy = false,
+  priority = 1000,
+  opts = {},
+  config = function(_, opts)
+    require("matiz").setup(opts)
+    vim.cmd.colorscheme("matiz")
+  end,
+}
+```
+
+Neovim 0.10 or later is required.
+
+### Automatic updates in Neovim
+
+While the colorscheme is active, it follows the wallpaper:
+
+- A file system watch on the folder where macOS records the wallpaper. It uses no CPU while idle; when the wallpaper changes, matiz runs once (about 30 ms).
+- When Neovim gains focus, it checks the folder's modification time, which is nearly free, and runs matiz only if it changed or 5 minutes have passed.
+- When the palette changes, the colorscheme is reloaded with `:colorscheme matiz`, so plugins that derive their colors from it, such as lualine, update too.
+
+The last palette is cached in `stdpath("cache")/matiz/palette.json`, so starting Neovim applies it right away; matiz then runs in the background in case the wallpaper changed while Neovim was closed. All of this lives in the Neovim process. `:MatizRefresh` regenerates the colors by hand.
+
+### Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `bin` | `nil` | Path to `matiz`. When `nil`, `PATH`, `~/go/bin`, `/opt/homebrew/bin` and `/usr/local/bin` are searched. |
+| `args` | `{}` | Extra matiz flags, such as `{ "-d", "30" }`. |
+| `accent` | `"blue"` | Palette color used as the accent. |
+| `saturation` | `1.6` | Code color saturation multiplier, from 1 (terminal saturation) to 3. |
+| `spacing` | `45` | Minimum hue gap between code colors, from 0 (matiz hues) to 60 (evenly spread). |
+| `auto` | `true` | Follow wallpaper changes while the colorscheme is active. |
+
+### Rendering your own palette
+
+`require("matiz").apply(palette, opts)` renders any palette, such as one from an image or adjusted by your own code, with the same roles. `palette` is `{ background = "#rrggbb", foreground = "#rrggbb", ansi = { 16 colors } }`; `opts` takes the options above, plus `name`, the value to set in `g:colors_name`. Call it from your own `colors/<name>.lua` file.
+
 ## Notes
 
-- Running matiz without `-i` also updates `~/.config/matiz/colors`, the file your shell replays on startup, so new terminals pick up the same palette. If you pass matiz flags such as `-d`, use the same ones in your shell, in `matiz.args`, in `MATIZ_ARGS` for iTerm2, and in the Zed settings or task. Otherwise each tool overwrites the others' palette and matiz's cache is never reused.
+- Running matiz without `-i` also updates `~/.config/matiz/colors`, the file your shell replays on startup, so new terminals pick up the same palette. If you pass matiz flags such as `-d`, use the same ones in your shell, in `matiz.args`, in `MATIZ_ARGS` for iTerm2, in the Zed settings or task, and in the Neovim `args` option. Otherwise each tool overwrites the others' palette and matiz's cache is never reused.
 - The wallpaper of the main display is used.
 
 ## Migrating from img2iterm
@@ -276,18 +331,22 @@ iterm/install.sh      installs it
 src/palette.js        runs matiz and parses its output
 src/oklch.js          OKLCH conversions and contrast
 src/syntax-colors.js  more saturated, spaced-out colors for code
-src/scheme.js         palette → editor roles, shared by both editors
+src/scheme.js         palette → editor roles, shared by every editor
 src/vscode-theme.js   roles → VS Code colors and token rules
 src/zed-theme.js      roles → Zed theme (schema v0.2.0)
 vscode/extension.js   VS Code extension
 themes/               VS Code base theme (the colors come from settings)
-zed/matiz-zed.js        Zed theme generator (--watch: runs while Zed is open)
+zed/matiz-zed.js      Zed theme generator (--watch: runs while Zed is open)
 zed/mcp-stub.js       minimal MCP server that keeps the watcher tied to Zed
 zed/install-task.js   adds the manual Zed task
+lua/matiz/            Neovim plugin: Lua port of src/oklch.js, syntax-colors.js
+                      and scheme.js, plus highlight groups and wallpaper watch
+colors/matiz.lua      Neovim colorscheme entry point
+test/nvim-parity.sh   checks that the Lua port builds the same colors as the JS
 build-vsix.sh         packages the extension
 ```
 
-There are no dependencies. `build-vsix.sh` builds the `.vsix` with `zip`, without `vsce` or network access. After changing the extension, bump `version` in `package.json`, rebuild, and reinstall with `--force`.
+There are no dependencies. `build-vsix.sh` builds the `.vsix` with `zip`, without `vsce` or network access. After changing `src/oklch.js`, `src/syntax-colors.js` or `src/scheme.js`, update the Lua port in `lua/matiz/` and run `test/nvim-parity.sh`. After changing the extension, bump `version` in `package.json`, rebuild, and reinstall with `--force`.
 
 ## License
 
