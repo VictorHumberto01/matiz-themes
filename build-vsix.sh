@@ -5,7 +5,8 @@
 set -eu
 cd "$(dirname "$0")"
 
-field() { node -p "require('./package.json').$1"; }
+# plutil reads JSON and ships with macOS, so building needs no Node.js
+field() { plutil -extract "$1" raw -o - package.json 2>/dev/null || node -p "require('./package.json').$1"; }
 NAME=$(field name)
 VERSION=$(field version)
 PUBLISHER=$(field publisher)

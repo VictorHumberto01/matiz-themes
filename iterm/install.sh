@@ -23,9 +23,14 @@ mkdir -p "$AUTOLAUNCH"
 cp "$SCRIPT" "$INSTALLED"
 echo "Installed $INSTALLED"
 
-# Write the profile now, so it can be selected before iTerm2 restarts
-/usr/bin/python3 "$SCRIPT" --once
-[ -f "$PROFILE" ] && echo "Profile: $PROFILE"
+# Write the profile now, so it can be selected before iTerm2 restarts.
+# /usr/bin/python3 needs the Command Line Tools; without them, it would open
+# an install dialog, so leave the profile to the script's first run
+if xcode-select -p >/dev/null 2>&1 && /usr/bin/python3 "$SCRIPT" --once; then
+  echo "Profile: $PROFILE"
+else
+  echo "The profile will be written when the script starts in iTerm2."
+fi
 
 cat <<'EOF'
 

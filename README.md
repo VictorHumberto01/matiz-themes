@@ -35,9 +35,38 @@ Nothing runs when the apps are closed:
   ```
 
 - Node.js 18 or later, for Zed. The VS Code extension uses the editor's own runtime.
-- `zip`, to build the extension package (included in macOS).
+- `zip` and `plutil`, to build the extension package (included in macOS).
+
+`install.sh` takes care of matiz; see [Quick start](#quick-start).
 
 ## Quick start
+
+On a new Mac, one command installs matiz and sets up every app it finds (iTerm2, VS Code, VSCodium, Cursor and Zed), then prints what is left to click:
+
+```sh
+/bin/sh -c "$(curl -fsSL https://raw.githubusercontent.com/VictorHumberto01/matiz-themes/main/install.sh)"
+```
+
+This keeps a clone in `~/.local/share/matiz-themes` (or `$MATIZ_THEMES_DIR`), since Zed's settings point to files in it; running the command again updates it. From a clone of your own, run `./install.sh` instead:
+
+```sh
+./install.sh                  # everything that applies to this Mac
+./install.sh iterm zed        # only these parts: matiz, iterm, vscode, zed, nvim
+./install.sh matiz            # install or update matiz, even if it is already installed
+./install.sh -y               # do not ask before downloading anything
+./install.sh --uninstall      # remove the iTerm2, editor and Zed parts
+./install.sh --uninstall matiz   # also remove matiz and ~/.config/matiz
+```
+
+The installer:
+
+- Installs matiz to `~/go/bin`, where every integration looks for it. Without Go, it downloads the latest release from go.dev into a temporary folder, checks its checksum, builds matiz and deletes it. Neither Homebrew nor the Command Line Tools are needed.
+- Runs `iterm/install.sh` and warns about shell startup lines that would override the iTerm2 profile.
+- Builds the `.vsix` and installs it with each editor's CLI, found in `PATH` or inside the app.
+- Registers the Zed context server with `zed/install-server.js`, which edits `settings.json` as text, so comments are kept (a copy is saved as `settings.json.bak`), and writes the theme right away. Zed needs Node.js 18 or later; if it is missing and Homebrew is present, the installer offers to install it.
+- Prints the lazy.nvim spec for Neovim.
+
+To set things up by hand instead:
 
 ```sh
 git clone https://github.com/VictorHumberto01/matiz-themes.git
@@ -50,7 +79,7 @@ iterm/install.sh
 ./build-vsix.sh
 codium --install-extension matiz-wallpaper-theme-*.vsix   # or: code --install-extension ...
 
-# Zed: add the server below to ~/.config/zed/settings.json (see "Zed")
+# Zed: zed/install-server.js, or add the server below to ~/.config/zed/settings.json (see "Zed")
 # Neovim: add the plugin to your plugin manager (see "Neovim")
 ```
 
@@ -196,6 +225,8 @@ Zed starts every MCP server configured under `context_servers` as soon as it ope
 }
 ```
 
+`zed/install-server.js` adds this entry for you, with the paths of the current Node.js and clone, keeping the rest of the file and its comments. Options after it are passed to the generator, as with `install-task.js` below; `--uninstall` removes the entry.
+
 While Zed is open:
 
 - The server watches the folder where macOS records the wallpaper. The watch uses no CPU while idle; when the wallpaper changes, matiz runs once (about 30 ms).
@@ -328,6 +359,7 @@ Everything was renamed from img2iterm to matiz: the CLI (`go install github.com/
 ```
 iterm/matiz_sync.py  iTerm2 AutoLaunch script and dynamic profile writer
 iterm/install.sh      installs it
+install.sh            sets up matiz and every integration on a new Mac
 src/palette.js        runs matiz and parses its output
 src/oklch.js          OKLCH conversions and contrast
 src/syntax-colors.js  more saturated, spaced-out colors for code
@@ -338,6 +370,7 @@ vscode/extension.js   VS Code extension
 themes/               VS Code base theme (the colors come from settings)
 zed/matiz-zed.js      Zed theme generator (--watch: runs while Zed is open)
 zed/mcp-stub.js       minimal MCP server that keeps the watcher tied to Zed
+zed/install-server.js registers the watcher in Zed's settings.json
 zed/install-task.js   adds the manual Zed task
 lua/matiz/            Neovim plugin: Lua port of src/oklch.js, syntax-colors.js
                       and scheme.js, plus highlight groups and wallpaper watch
