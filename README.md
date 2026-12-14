@@ -1,6 +1,6 @@
 # matiz-themes
 
-iTerm2, VS Code, Zed and Neovim themes generated from your current macOS wallpaper by [matiz](https://github.com/VictorHumberto01/matiz), so your editors and terminal match.
+iTerm2, VS Code, Zed, Xcode and Neovim themes generated from your current macOS wallpaper by [matiz](https://github.com/VictorHumberto01/matiz), so your editors and terminal match.
 
 The project was previously called img2iterm-extensions; see [Migrating from img2iterm](#migrating-from-img2iterm).
 
@@ -10,6 +10,7 @@ Nothing runs when the apps are closed:
 - **VS Code / VSCodium**: an extension that adds the theme **Matiz Wallpaper** and updates it when the wallpaper changes, only while the editor is open.
 - **Zed**: a generator that writes `~/.config/zed/themes/matiz.json` when the wallpaper changes, only while Zed is open. Zed reloads the theme file as soon as it changes.
 - **Neovim**: the colorscheme **matiz**, which follows the wallpaper while Neovim runs.
+- **Xcode**: the theme **Matiz Wallpaper**, generated on demand. Xcode does not reload themes, so it does not follow the wallpaper on its own.
 
 ## Table of Contents
 
@@ -20,6 +21,7 @@ Nothing runs when the apps are closed:
 - [VS Code / VSCodium](#vs-code--vscodium)
 - [Zed](#zed)
 - [Neovim](#neovim)
+- [Xcode](#xcode)
 - [Notes](#notes)
 - [Migrating from img2iterm](#migrating-from-img2iterm)
 - [Development](#development)
@@ -41,7 +43,7 @@ Nothing runs when the apps are closed:
 
 ## Quick start
 
-On a new Mac, one command installs matiz and sets up every app it finds (iTerm2, VS Code, VSCodium, Cursor and Zed), then prints what is left to click:
+On a new Mac, one command installs matiz and sets up every app it finds (iTerm2, VS Code, VSCodium, Cursor, Zed and Xcode), then prints what is left to click:
 
 ```sh
 /bin/sh -c "$(curl -fsSL https://raw.githubusercontent.com/VictorHumberto01/matiz-themes/main/install.sh)"
@@ -51,10 +53,10 @@ This keeps a clone in `~/.local/share/matiz-themes` (or `$MATIZ_THEMES_DIR`), si
 
 ```sh
 ./install.sh                  # everything that applies to this Mac
-./install.sh iterm zed        # only these parts: matiz, iterm, vscode, zed, nvim
+./install.sh iterm zed        # only these parts: matiz, iterm, vscode, zed, xcode, nvim
 ./install.sh matiz            # install or update matiz, even if it is already installed
 ./install.sh -y               # do not ask before downloading anything
-./install.sh --uninstall      # remove the iTerm2, editor and Zed parts
+./install.sh --uninstall      # remove the iTerm2, editor, Zed and Xcode parts
 ./install.sh --uninstall matiz   # also remove matiz and ~/.config/matiz
 ```
 
@@ -64,6 +66,7 @@ The installer:
 - Runs `iterm/install.sh` and warns about shell startup lines that would override the iTerm2 profile.
 - Builds the `.vsix` and installs it with each editor's CLI, found in `PATH` or inside the app.
 - Registers the Zed context server with `zed/install-server.js`, which edits `settings.json` as text, so comments are kept (a copy is saved as `settings.json.bak`), and writes the theme right away. Zed needs Node.js 18 or later; if it is missing and Homebrew is present, the installer offers to install it.
+- Writes the Xcode theme with `xcode/matiz-xcode.js`, which also needs Node.js.
 - Prints the lazy.nvim spec for Neovim.
 
 To set things up by hand instead:
@@ -340,9 +343,32 @@ The last palette is cached in `stdpath("cache")/matiz/palette.json`, so starting
 
 `require("matiz").apply(palette, opts)` renders any palette, such as one from an image or adjusted by your own code, with the same roles. `palette` is `{ background = "#rrggbb", foreground = "#rrggbb", ansi = { 16 colors } }`; `opts` takes the options above, plus `name`, the value to set in `g:colors_name`. Call it from your own `colors/<name>.lua` file.
 
+## Xcode
+
+```sh
+xcode/matiz-xcode.js
+```
+
+writes `~/Library/Developer/Xcode/UserData/FontAndColorThemes/Matiz Wallpaper.xccolortheme`. Select it in **Xcode → Settings → Themes**. It uses the same roles and code colors as the other editors, for the source editor, the console and rendered documentation.
+
+Xcode reads themes when it starts and offers no way to run code while it is open, so the theme does not follow the wallpaper. After changing the wallpaper, run the generator again and restart Xcode. The file is only rewritten when its contents change.
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `-n, --name` | `Matiz Wallpaper` | Theme name, also the file name. |
+| `-o, --out` | (see above) | Theme file. |
+| `-a, --accent` | `blue` | Accent color, used for the selection and the debugger prompt. |
+| `-s, --saturation` | `1.6` | Code color saturation multiplier, from 1 to 3. |
+| `--spacing` | `45` | Minimum hue gap between code colors, in degrees, from 0 to 60. |
+| `--font-size` | `13` | Editor font size. The font is SF Mono, which comes with Xcode. |
+| `--matiz` | (search) | Path to the matiz binary. |
+| `--uninstall` | | Delete the theme file. |
+
+Flags after `--` go to matiz, as with the Zed generator.
+
 ## Notes
 
-- Running matiz without `-i` also updates `~/.config/matiz/colors`, the file your shell replays on startup, so new terminals pick up the same palette. If you pass matiz flags such as `-d`, use the same ones in your shell, in `matiz.args`, in `MATIZ_ARGS` for iTerm2, in the Zed settings or task, and in the Neovim `args` option. Otherwise each tool overwrites the others' palette and matiz's cache is never reused.
+- Running matiz without `-i` also updates `~/.config/matiz/colors`, the file your shell replays on startup, so new terminals pick up the same palette. If you pass matiz flags such as `-d`, use the same ones in your shell, in `matiz.args`, in `MATIZ_ARGS` for iTerm2, in the Zed settings or task, in the Xcode generator, and in the Neovim `args` option. Otherwise each tool overwrites the others' palette and matiz's cache is never reused.
 - The wallpaper of the main display is used.
 
 ## Migrating from img2iterm
@@ -366,12 +392,14 @@ src/syntax-colors.js  more saturated, spaced-out colors for code
 src/scheme.js         palette → editor roles, shared by every editor
 src/vscode-theme.js   roles → VS Code colors and token rules
 src/zed-theme.js      roles → Zed theme (schema v0.2.0)
+src/xcode-theme.js    roles → Xcode theme (.xccolortheme)
 vscode/extension.js   VS Code extension
 themes/               VS Code base theme (the colors come from settings)
 zed/matiz-zed.js      Zed theme generator (--watch: runs while Zed is open)
 zed/mcp-stub.js       minimal MCP server that keeps the watcher tied to Zed
 zed/install-server.js registers the watcher in Zed's settings.json
 zed/install-task.js   adds the manual Zed task
+xcode/matiz-xcode.js  Xcode theme generator
 lua/matiz/            Neovim plugin: Lua port of src/oklch.js, syntax-colors.js
                       and scheme.js, plus highlight groups and wallpaper watch
 colors/matiz.lua      Neovim colorscheme entry point

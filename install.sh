@@ -1,14 +1,14 @@
 #!/bin/sh
 # Sets up matiz and the matiz-themes integrations on a Mac: installs matiz,
-# then the iTerm2, VS Code / VSCodium / Cursor and Zed integrations for the
-# apps found on this Mac, and prints the Neovim plugin spec.
+# then the iTerm2, VS Code / VSCodium / Cursor, Zed and Xcode integrations
+# for the apps found on this Mac, and prints the Neovim plugin spec.
 #
 # From a clone:
 #   ./install.sh                  everything that applies to this Mac
-#   ./install.sh iterm zed        only these parts: matiz iterm vscode zed nvim
+#   ./install.sh iterm zed        only these parts: matiz iterm vscode zed xcode nvim
 #   ./install.sh matiz            install or update matiz, even if present
 #   ./install.sh -y               do not ask before downloading anything
-#   ./install.sh --uninstall      remove the iTerm2, editor and Zed parts
+#   ./install.sh --uninstall      remove the iTerm2, editor, Zed and Xcode parts
 #   ./install.sh --uninstall matiz   also remove the matiz binary
 #
 # Without a clone (clones to ~/.local/share/matiz-themes, or $MATIZ_THEMES_DIR):
@@ -32,7 +32,7 @@ for arg in "$@"; do
     -y|--yes) YES=1 ;;
     --uninstall) UNINSTALL=1 ;;
     -h|--help) sed -n '2,15s/^# \{0,1\}//p' "$0"; exit 0 ;;
-    matiz|iterm|vscode|zed|nvim) PARTS="$PARTS $arg" ;;
+    matiz|iterm|vscode|zed|xcode|nvim) PARTS="$PARTS $arg" ;;
     *) echo "Unknown argument: $arg (see --help)" >&2; exit 2 ;;
   esac
 done
@@ -278,16 +278,19 @@ uninstall_vscode() {
 
 # --- Zed -----------------------------------------------------------------
 
+# Makes sure Node.js 18 or later is available, offering Homebrew's
+ensure_node() {
+  node_ok && return 0
+  if command -v brew >/dev/null 2>&1 && ask "The $1 theme generator needs Node.js 18 or later. Install it with Homebrew?"; then
+    brew install node && return 0
+  fi
+  warn "Skipped: Node.js 18 or later is needed. Install it, then run: ./install.sh $2"
+  return 1
+}
+
 install_zed() {
   step "Zed"
-  if ! node_ok; then
-    if command -v brew >/dev/null 2>&1 && ask "Zed's theme generator needs Node.js 18 or later. Install it with Homebrew?"; then
-      brew install node
-    else
-      warn "Skipped: Node.js 18 or later is needed. Install it, then run: ./install.sh zed"
-      return
-    fi
-  fi
+  ensure_node Zed zed || return 0
   node "$ROOT/zed/install-server.js" | sed 's/^/    /'
   if node "$ROOT/zed/matiz-zed.js" >/dev/null 2>&1; then
     info "Wrote ~/.config/zed/themes/matiz.json"
@@ -313,6 +316,30 @@ uninstall_zed() {
   next "Zed: choose another theme if \"Matiz Wallpaper\" was selected."
 }
 
+# --- Xcode ---------------------------------------------------------------
+
+XCODE_THEME="$HOME/Library/Developer/Xcode/UserData/FontAndColorThemes/Matiz Wallpaper.xccolortheme"
+
+install_xcode() {
+  step "Xcode"
+  ensure_node Xcode xcode || return 0
+  if node "$ROOT/xcode/matiz-xcode.js" >/dev/null; then
+    info "Wrote $XCODE_THEME"
+  else
+    warn "Could not generate the theme; run: node \"$ROOT/xcode/matiz-xcode.js\""
+    return 0
+  fi
+  next "Xcode: Settings > Themes > \"Matiz Wallpaper\". Xcode does not follow the wallpaper:
+   after changing it, run node \"$ROOT/xcode/matiz-xcode.js\" and restart Xcode."
+}
+
+uninstall_xcode() {
+  step "Xcode"
+  rm -f "$XCODE_THEME"
+  info "Removed $XCODE_THEME"
+  next "Xcode: choose another theme if \"Matiz Wallpaper\" was selected."
+}
+
 # --- Neovim --------------------------------------------------------------
 
 install_nvim() {
@@ -336,16 +363,19 @@ install_nvim() {
 
 ITERM_APP=$(find_app com.googlecode.iterm2 iTerm)
 ZED_APP=$(find_app dev.zed.Zed Zed)
+XCODE_APP=$(find_app com.apple.dt.Xcode Xcode)
 detected() { [ -n "$1" ] && echo 1 || echo 0; }
 has_iterm=$(detected "$ITERM_APP")
 has_zed=$(detected "$ZED_APP$( [ -d "$HOME/.config/zed" ] && echo x)")
 has_editor=$(detected "$(editor_clis)")
+has_xcode=$(detected "$XCODE_APP")
 has_nvim=$(detected "$(command -v nvim || true)")
 
 if [ "$UNINSTALL" = 1 ]; then
   wants iterm "$has_iterm" && { step "iTerm2"; sh "$ROOT/iterm/install.sh" --uninstall | sed 's/^/    /'; }
   wants vscode "$has_editor" && uninstall_vscode
   wants zed "$has_zed" && uninstall_zed
+  wants xcode "$has_xcode" && uninstall_xcode
   # matiz itself is only removed when asked for
   named matiz && uninstall_matiz
   [ "$ROOT" = "${MATIZ_THEMES_DIR:-$HOME/.local/share/matiz-themes}" ] &&
@@ -359,6 +389,7 @@ else
   wants iterm "$has_iterm" && install_iterm
   wants vscode "$has_editor" && install_vscode
   wants zed "$has_zed" && install_zed
+  wants xcode "$has_xcode" && install_xcode
   wants nvim "$has_nvim" && install_nvim
 fi
 
