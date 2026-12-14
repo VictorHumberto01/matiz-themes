@@ -1,8 +1,8 @@
 {
   "name": "img2iterm-wallpaper-theme",
   "displayName": "img2iterm Wallpaper Theme",
-  "description": "A color theme generated from your current macOS wallpaper by img2iterm, on demand.",
-  "version": "0.3.0",
+  "description": "A color theme generated from your current macOS wallpaper by img2iterm, updated while the editor is open.",
+  "version": "0.4.0",
   "publisher": "img2iterm",
   "license": "GPL-2.0-only",
   "repository": {
@@ -26,9 +26,7 @@
     "ui"
   ],
   "activationEvents": [
-    "onCommand:img2iterm.refresh",
-    "onCommand:img2iterm.useTheme",
-    "onCommand:img2iterm.removeCustomizations"
+    "onStartupFinished"
   ],
   "contributes": {
     "themes": [
@@ -55,6 +53,11 @@
     "configuration": {
       "title": "img2iterm Wallpaper Theme",
       "properties": {
+        "img2iterm.autoUpdate": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Regenerate the theme when the wallpaper changes, while the editor is open and the theme is active. Nothing keeps running when the editor is closed. When off, use **img2iterm: Regenerate Theme from Wallpaper**."
+        },
         "img2iterm.path": {
           "type": "string",
           "default": "",

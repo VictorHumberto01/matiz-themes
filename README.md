@@ -1,17 +1,19 @@
 # img2iterm editor themes
 
-VS Code and Zed themes generated from your current macOS wallpaper by [img2iterm](https://github.com/VictorHumberto01/img2iterm), so your editors match your terminal.
+iTerm2, VS Code and Zed themes generated from your current macOS wallpaper by [img2iterm](https://github.com/VictorHumberto01/img2iterm), so your editors and terminal match.
 
-After changing the wallpaper, run **img2iterm: Regenerate Theme from Wallpaper** from the command palette of either editor. Nothing runs in the background.
+Nothing runs when the apps are closed:
 
-- **VS Code / VSCodium**: an extension that adds the theme **img2iterm Wallpaper** and commands to regenerate it.
-- **Zed**: a generator that writes `~/.config/zed/themes/img2iterm.json`, run from Zed as a task. Zed reloads the theme file as soon as it changes.
+- **iTerm2**: a dynamic profile, kept in sync by an iTerm2 AutoLaunch script, only while iTerm2 is open. No shell startup logic needed.
+- **VS Code / VSCodium**: an extension that adds the theme **img2iterm Wallpaper** and updates it when the wallpaper changes, only while the editor is open.
+- **Zed**: a generator that writes `~/.config/zed/themes/img2iterm.json` when the wallpaper changes, only while Zed is open. Zed reloads the theme file as soon as it changes.
 
 ## Table of Contents
 
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
+- [iTerm2](#iterm2)
 - [VS Code / VSCodium](#vs-code--vscodium)
 - [Zed](#zed)
 - [Notes](#notes)
@@ -27,7 +29,7 @@ After changing the wallpaper, run **img2iterm: Regenerate Theme from Wallpaper**
   go install github.com/VictorHumberto01/img2iterm@latest
   ```
 
-- Node.js 18 or later, for Zed and for the Zed task installer. The VS Code extension uses the editor's own runtime.
+- Node.js 18 or later, for Zed. The VS Code extension uses the editor's own runtime.
 - `zip`, to build the extension package (included in macOS).
 
 ## Quick start
@@ -36,20 +38,21 @@ After changing the wallpaper, run **img2iterm: Regenerate Theme from Wallpaper**
 git clone https://github.com/VictorHumberto01/img2iterm-extensions.git
 cd img2iterm-extensions
 
+# iTerm2
+iterm/install.sh
+
 # VS Code / VSCodium
 ./build-vsix.sh
 codium --install-extension img2iterm-wallpaper-theme-*.vsix   # or: code --install-extension ...
 
-# Zed
-zed/install-task.js
+# Zed: add the server below to ~/.config/zed/settings.json (see "Zed")
 ```
 
 Then:
 
-- **VS Code / VSCodium**: run **img2iterm: Use Wallpaper Theme** from the command palette (`cmd-shift-p`).
-- **Zed**: run the task with **task: spawn** (`alt-shift-t`) and choose **img2iterm: Regenerate Theme from Wallpaper**. The first time, select **img2iterm Wallpaper** in the theme selector (`cmd-k cmd-t`).
-
-The Zed task stores the path of this clone. If you move the clone, run `zed/install-task.js` again.
+- **iTerm2**: follow the steps the installer prints: set **img2iterm Wallpaper** as the default profile and remove `img2iterm` from your shell startup file.
+- **VS Code / VSCodium**: run **img2iterm: Use Wallpaper Theme** from the command palette (`cmd-shift-p`). From then on the theme follows the wallpaper.
+- **Zed**: add the `context_servers` entry from [Automatic updates](#automatic-updates-in-zed) to your settings, then select **img2iterm Wallpaper** in the theme selector (`cmd-k cmd-t`). From then on the theme follows the wallpaper.
 
 ## How it works
 
@@ -86,7 +89,52 @@ With the defaults, on a green and yellow wallpaper, the smallest perceptual (OKL
 
 Only syntax highlighting and bracket pair colors use these colors. The UI, error and warning colors, and the integrated terminal keep the exact img2iterm palette, so the integrated terminal matches your terminal.
 
+## iTerm2
+
+Instead of applying colors with escape sequences from your shell startup file, the colors live in an iTerm2 profile:
+
+- **Dynamic profile**: `~/Library/Application Support/iTerm2/DynamicProfiles/img2iterm.json` defines the profile **img2iterm Wallpaper**. It only sets colors and inherits everything else (font, keys, window) from the profile named `Default`. iTerm2 reloads dynamic profiles as soon as their file changes, so open sessions using the profile change colors in place.
+- **AutoLaunch script**: `iterm/img2iterm_sync.py`, installed in `~/Library/Application Support/iTerm2/Scripts/AutoLaunch`, starts with iTerm2. It regenerates the profile right away, then waits on kqueue for the folder where macOS records the wallpaper to change, and for iTerm2 to exit. Waiting uses no CPU; when the wallpaper changes, img2iterm runs once (about 30 ms). When iTerm2 quits, the script exits.
+
+### Install
+
+```sh
+iterm/install.sh
+```
+
+The installer copies the script to the AutoLaunch folder and writes the profile right away. Then:
+
+1. In **iTerm2 → Settings → Profiles**, select **img2iterm Wallpaper**, then **Other Actions… → Set as Default**.
+2. Remove the `img2iterm` line from your shell startup file. Escape sequences set colors per session and would override the profile.
+3. The script uses only the Python standard library, but iTerm2 runs AutoLaunch scripts with its own Python runtime. If it is not installed, iTerm2 offers to download it, or use **Scripts → Manage → Install Python Runtime**.
+4. Start the script with **Scripts → AutoLaunch → img2iterm_sync.py**, or restart iTerm2.
+
+The installed script is a copy: after changing `iterm/img2iterm_sync.py`, run the installer again. To remove both the script and the profile, run `iterm/install.sh --uninstall`.
+
+### Options
+
+Constants at the top of `iterm/img2iterm_sync.py`:
+
+| Constant | Default | Description |
+|----------|---------|-------------|
+| `PARENT_PROFILE` | `"Default"` | Profile to inherit everything but the colors from. |
+| `IMG2ITERM_ARGS` | `[]` | Extra img2iterm flags, such as `["-d", "30"]`. |
+
+The profile turns off **Use separate colors for light and dark mode**, which the parent may have on, since its light and dark colors would take precedence over the generated ones.
+
+Errors and updates appear in iTerm2's Script Console (**Scripts → Manage → Console**). To regenerate the profile by hand, run `python3 iterm/img2iterm_sync.py --once`.
+
 ## VS Code / VSCodium
+
+### Automatic updates
+
+The extension runs inside the editor's extension host, so it stops when the editor closes. While the editor is open and the theme is active:
+
+- It watches the folder where macOS records the wallpaper (`~/Library/Application Support/com.apple.wallpaper/Store`). The watch uses no CPU while idle; when the wallpaper changes, img2iterm runs once (about 30 ms).
+- When the window gains focus, it checks the modification time of that folder's index, which takes microseconds, and only runs img2iterm if it changed or 5 minutes have passed. This catches wallpapers that rotate on a schedule.
+- When you switch to the theme, it generates the colors right away.
+
+Set `img2iterm.autoUpdate` to `false` to update only with the commands below.
 
 ### Commands
 
@@ -96,12 +144,13 @@ Only syntax highlighting and bracket pair colors use these colors. The UI, error
 | **img2iterm: Use Wallpaper Theme** | Regenerates the colors and switches to the theme. |
 | **img2iterm: Remove Generated Colors from Settings** | Removes everything the extension wrote to your settings. |
 
-The extension loads only when one of its commands runs. Changing an `img2iterm.*` setting while the theme is active regenerates the colors right away. Errors and each update are logged to the **img2iterm** output channel.
+Changing an `img2iterm.*` setting while the theme is active regenerates the colors right away. Errors and each update are logged to the **img2iterm** output channel.
 
 ### Settings
 
 | Setting | Default | Description |
 |---------|---------|-------------|
+| `img2iterm.autoUpdate` | `true` | Regenerate the theme when the wallpaper changes, while the editor is open. |
 | `img2iterm.path` | `""` | Path to `img2iterm`. When empty, `PATH`, `~/go/bin`, `/opt/homebrew/bin` and `/usr/local/bin` are searched. |
 | `img2iterm.args` | `[]` | Extra img2iterm flags, such as `["-d", "30"]`. See [Notes](#notes). |
 | `img2iterm.accent` | `"blue"` | Palette color used as the accent. |
@@ -124,13 +173,42 @@ Customizations apply instantly and only affect this theme. Your other entries in
 
 ## Zed
 
-Zed extensions are static, so an extension cannot generate a theme. Zed does, however, load themes from `~/.config/zed/themes` and reload them when the files change, so the generator runs outside Zed, as a task.
+Zed extensions are static: they cannot generate a theme, and Zed offers no API to run code while it is open. Zed does, however, load themes from `~/.config/zed/themes` and reload them when the files change, so the generator runs outside Zed.
 
-### The task
+### Automatic updates in Zed
 
-`zed/install-task.js` adds the task **img2iterm: Regenerate Theme from Wallpaper** to `~/.config/zed/tasks.json`, keeping any other tasks there. The task runs without opening a terminal and stays hidden when it succeeds.
+Zed starts every MCP server configured under `context_servers` as soon as it opens a project, and kills it when the project closes or Zed quits. `zed/img2zed.js --watch` uses this: it answers the MCP handshake, offers no tools, and while it runs, regenerates the theme when the wallpaper changes. Add to `~/.config/zed/settings.json`, with the paths of your Node.js and of this clone:
 
-Zed's `tasks.json` may contain comments, which the installer cannot keep. When the file has any, the installer saves a copy as `tasks.json.bak` first.
+```jsonc
+"context_servers": {
+  "img2iterm-theme": {
+    "command": "/opt/homebrew/bin/node",
+    "args": ["/path/to/img2iterm-extensions/zed/img2zed.js", "--watch"],
+    "env": {}
+  }
+}
+```
+
+While Zed is open:
+
+- The server watches the folder where macOS records the wallpaper. The watch uses no CPU while idle; when the wallpaper changes, img2iterm runs once (about 30 ms).
+- The theme is also regenerated when the server starts, so a wallpaper changed while Zed was closed is picked up when Zed opens.
+- Zed starts one server per open project window. Only one of them regenerates the theme, the one holding a lock (a Unix socket at `~/.config/img2iterm/zed-watch.sock`); if it exits, another takes over at the next change.
+- If Zed crashes instead of stopping the server, the server exits when its standard input closes.
+
+Other options go after `--watch`, for example `["…/img2zed.js", "--watch", "--accent", "cyan", "--", "-d", "30"]`. For wallpapers that rotate on a schedule, which may not touch the watched folder, add `"--recheck", "5"` to also run img2iterm every 5 minutes.
+
+Things to know:
+
+- The server appears under **Settings → AI → MCP Servers** with a green indicator and no tools. It adds nothing to the agent's context.
+- Zed does not start MCP servers when AI features are disabled (`"disable_ai": true`). In that case, use the task below.
+- Its log lines go to Zed's log (**zed: open log**).
+
+### Manual task
+
+To regenerate only on demand instead, run `zed/install-task.js`. It adds the task **img2iterm: Regenerate Theme from Wallpaper** to `~/.config/zed/tasks.json`, keeping any other tasks there. Run it with **task: spawn** (`alt-shift-t`). It runs without opening a terminal and stays hidden when it succeeds.
+
+Zed's `tasks.json` may contain comments, which the installer cannot keep. When the file has any, the installer saves a copy as `tasks.json.bak` first. The task stores the path of this clone; if you move the clone, run the installer again.
 
 Arguments to `install-task.js` are passed to the generator every time the task runs:
 
@@ -141,6 +219,8 @@ zed/install-task.js --opacity 0.85                # translucent window, blurred 
 zed/install-task.js --uninstall
 ```
 
+### Theme selection
+
 To use the theme only in dark mode, set it in Zed's `settings.json`:
 
 ```jsonc
@@ -149,18 +229,6 @@ To use the theme only in dark mode, set it in Zed's `settings.json`:
   "light": "Ayu Light",
   "dark": "img2iterm Wallpaper"
 }
-```
-
-To run the task from a key, add to `~/.config/zed/keymap.json`:
-
-```jsonc
-[
-  {
-    "bindings": {
-      "cmd-alt-t": ["task::Spawn", { "task_name": "img2iterm: Regenerate Theme from Wallpaper" }]
-    }
-  }
-]
 ```
 
 ### Running the generator directly
@@ -178,17 +246,21 @@ zed/img2zed.js [options] [-- <img2iterm flags>]
 | `--spacing` | `45` | Minimum hue gap between code colors, in degrees, from 0 to 60. |
 | `--opacity` | `1` | Below 1, the window is translucent and the wallpaper shows through, blurred. |
 | `--img2iterm` | (search) | Path to the img2iterm binary. |
+| `-w, --watch` | off | Run as an MCP server for Zed, regenerating the theme until Zed stops it. |
+| `--recheck` | `0` | With `--watch`, also run img2iterm every N minutes. |
 
 The file is only rewritten when its contents change.
 
 ## Notes
 
-- Running img2iterm without `-i` also updates `~/.config/img2iterm/colors`, the file your shell replays on startup, so new terminals pick up the same palette. If you pass img2iterm flags such as `-d`, use the same ones in your shell, in `img2iterm.args` and in the Zed task. Otherwise each tool overwrites the others' palette and img2iterm's cache is never reused.
+- Running img2iterm without `-i` also updates `~/.config/img2iterm/colors`, the file your shell replays on startup, so new terminals pick up the same palette. If you pass img2iterm flags such as `-d`, use the same ones in your shell, in `img2iterm.args`, in `IMG2ITERM_ARGS` for iTerm2, and in the Zed settings or task. Otherwise each tool overwrites the others' palette and img2iterm's cache is never reused.
 - The wallpaper of the main display is used.
 
 ## Development
 
 ```
+iterm/img2iterm_sync.py  iTerm2 AutoLaunch script and dynamic profile writer
+iterm/install.sh      installs it
 src/palette.js        runs img2iterm and parses its output
 src/oklch.js          OKLCH conversions and contrast
 src/syntax-colors.js  more saturated, spaced-out colors for code
@@ -197,8 +269,9 @@ src/vscode-theme.js   roles → VS Code colors and token rules
 src/zed-theme.js      roles → Zed theme (schema v0.2.0)
 vscode/extension.js   VS Code extension
 themes/               VS Code base theme (the colors come from settings)
-zed/img2zed.js        Zed theme generator
-zed/install-task.js   adds the Zed task
+zed/img2zed.js        Zed theme generator (--watch: runs while Zed is open)
+zed/mcp-stub.js       minimal MCP server that keeps the watcher tied to Zed
+zed/install-task.js   adds the manual Zed task
 build-vsix.sh         packages the extension
 ```
 
