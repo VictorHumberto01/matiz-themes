@@ -1,0 +1,110 @@
+{
+  "name": "img2iterm-wallpaper-theme",
+  "displayName": "img2iterm Wallpaper Theme",
+  "description": "A color theme generated from your current macOS wallpaper by img2iterm, on demand.",
+  "version": "0.3.0",
+  "publisher": "img2iterm",
+  "license": "GPL-2.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VictorHumberto01/img2iterm-extensions.git"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "theme",
+    "wallpaper",
+    "img2iterm",
+    "dynamic"
+  ],
+  "main": "./vscode/extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onCommand:img2iterm.refresh",
+    "onCommand:img2iterm.useTheme",
+    "onCommand:img2iterm.removeCustomizations"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "img2iterm Wallpaper",
+        "uiTheme": "vs-dark",
+        "path": "./themes/img2iterm-wallpaper.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "img2iterm.refresh",
+        "title": "img2iterm: Regenerate Theme from Wallpaper"
+      },
+      {
+        "command": "img2iterm.useTheme",
+        "title": "img2iterm: Use Wallpaper Theme"
+      },
+      {
+        "command": "img2iterm.removeCustomizations",
+        "title": "img2iterm: Remove Generated Colors from Settings"
+      }
+    ],
+    "configuration": {
+      "title": "img2iterm Wallpaper Theme",
+      "properties": {
+        "img2iterm.path": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to the `img2iterm` binary. When empty, it is looked up in `PATH`, `~/go/bin`, `/opt/homebrew/bin` and `/usr/local/bin`."
+        },
+        "img2iterm.args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Extra flags passed to `img2iterm`, for example `[\"-d\", \"30\"]` to keep the usual color identities. Use the same flags as your shell so the terminal and editor match and share img2iterm's cache."
+        },
+        "img2iterm.accent": {
+          "type": "string",
+          "default": "blue",
+          "enum": [
+            "red",
+            "green",
+            "yellow",
+            "blue",
+            "magenta",
+            "cyan",
+            "brightRed",
+            "brightGreen",
+            "brightYellow",
+            "brightBlue",
+            "brightMagenta",
+            "brightCyan"
+          ],
+          "description": "Palette color used as the accent (focused borders, active tab, buttons, selection)."
+        },
+        "img2iterm.syntaxSaturation": {
+          "type": "number",
+          "default": 1.6,
+          "minimum": 1,
+          "maximum": 3,
+          "markdownDescription": "Multiplies the saturation (OKLCH chroma) of code colors, so token kinds are easier to tell apart. `1` keeps the terminal's saturation. Only affects syntax highlighting; the UI and terminal keep the img2iterm palette."
+        },
+        "img2iterm.syntaxHueSpacing": {
+          "type": "number",
+          "default": 45,
+          "minimum": 0,
+          "maximum": 60,
+          "markdownDescription": "Minimum hue distance, in degrees, between the six main code colors. Hues are moved as little as possible to reach it, keeping their order. `0` keeps img2iterm's hues, which may be close together on one- or two-color wallpapers; `60` spreads them evenly around the color wheel."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "package": "sh build-vsix.sh"
+  }
+}
