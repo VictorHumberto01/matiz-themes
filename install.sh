@@ -16,7 +16,7 @@
 set -eu
 
 REPO=VictorHumberto01/matiz-themes
-MATIZ_MODULE=github.com/VictorHumberto01/matiz@latest
+MATIZ_REPO=VictorHumberto01/matiz
 EXTENSION_ID=matiz.matiz-wallpaper-theme
 # Every integration also looks for matiz here, since editors and iTerm2
 # scripts do not get the shell's PATH
@@ -167,9 +167,16 @@ install_matiz() {
     return
   fi
 
-  info "Building $MATIZ_MODULE"
+  # The Go module proxy caches @latest for a while after a push; asking for
+  # the newest commit by hash makes it fetch that commit right away
+  version=$(curl -fsSL -H 'Accept: application/vnd.github.sha' \
+    "https://api.github.com/repos/$MATIZ_REPO/commits/main" 2>/dev/null | head -c 12) || true
+  case "$version" in *[!0-9a-f]* | "") version=latest ;; esac
+  module="github.com/$MATIZ_REPO@$version"
+
+  info "Building $module"
   mkdir -p "$MATIZ_BIN_DIR"
-  GOBIN="$MATIZ_BIN_DIR" GOTOOLCHAIN=auto "$go_bin" install "$MATIZ_MODULE"
+  GOBIN="$MATIZ_BIN_DIR" GOTOOLCHAIN=auto "$go_bin" install "$module"
   info "Installed $MATIZ_BIN_DIR/matiz"
   case ":$ORIG_PATH:" in
     *":$MATIZ_BIN_DIR:"*) ;;
