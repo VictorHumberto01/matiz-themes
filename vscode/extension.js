@@ -1,13 +1,13 @@
-// Keeps the "img2iterm Wallpaper" theme in sync with the macOS wallpaper.
+// Keeps the "Matiz Wallpaper" theme in sync with the macOS wallpaper.
 //
 // Everything runs inside the editor's extension host, so nothing is left
 // running when the editor is closed. While it is open, the cost is a file
-// system watch (no CPU while idle) and one img2iterm run (about 30 ms) when
+// system watch (no CPU while idle) and one matiz run (about 30 ms) when
 // the wallpaper changes.
 //
 // VS Code only reads an extension's theme file when the theme loads, so the
 // generated colors are written as customizations scoped to this theme
-// ("[img2iterm Wallpaper]" in the user settings). They apply instantly and do
+// ("[Matiz Wallpaper]" in the user settings). They apply instantly and do
 // not affect any other theme
 'use strict';
 
@@ -20,7 +20,7 @@ const { getPalette } = require('../src/palette');
 const { buildScheme } = require('../src/scheme');
 const { workbenchColors, tokenColors, semanticRules } = require('../src/vscode-theme');
 
-const THEME = 'img2iterm Wallpaper';
+const THEME = 'Matiz Wallpaper';
 const SCOPE = `[${THEME}]`;
 const SECTIONS = [
   'workbench.colorCustomizations',
@@ -43,12 +43,12 @@ let lastStamp = null;
 let lastRun = 0;
 let lastError = null;
 
-const config = () => vscode.workspace.getConfiguration('img2iterm');
+const config = () => vscode.workspace.getConfiguration('matiz');
 const autoUpdate = () => config().get('autoUpdate') !== false;
 const themeActive = () => vscode.workspace.getConfiguration('workbench').get('colorTheme') === THEME;
 
 // Modification time of the wallpaper store; a stat costs microseconds, much
-// less than running img2iterm
+// less than running matiz
 function wallpaperStamp() {
   try {
     return fs.statSync(WALLPAPER_INDEX).mtimeMs;
@@ -115,8 +115,8 @@ async function regenerate({ automatic = false } = {}) {
       log.appendLine(`${new Date().toISOString()} error: ${err.message}`);
       if (!automatic || err.message !== lastError) {
         lastError = err.message;
-        vscode.window.showErrorMessage(`img2iterm: ${err.message}`, 'Open Settings').then((choice) => {
-          if (choice) vscode.commands.executeCommand('workbench.action.openSettings', 'img2iterm');
+        vscode.window.showErrorMessage(`Matiz: ${err.message}`, 'Open Settings').then((choice) => {
+          if (choice) vscode.commands.executeCommand('workbench.action.openSettings', 'matiz');
         });
       }
       if (!automatic) throw err;
@@ -179,39 +179,39 @@ function createWatcher() {
 }
 
 function activate(context) {
-  log = vscode.window.createOutputChannel('img2iterm');
+  log = vscode.window.createOutputChannel('Matiz');
   const watcher = createWatcher();
   context.subscriptions.push(log, watcher);
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('img2iterm.refresh', async () => {
+    vscode.commands.registerCommand('matiz.refresh', async () => {
       const changed = await regenerate();
       if (!themeActive()) {
         const choice = await vscode.window.showInformationMessage(
-          `img2iterm: colors generated. Switch to the "${THEME}" theme?`,
+          `Matiz: colors generated. Switch to the "${THEME}" theme?`,
           'Switch',
         );
-        if (choice) await vscode.commands.executeCommand('img2iterm.useTheme');
+        if (choice) await vscode.commands.executeCommand('matiz.useTheme');
       } else if (!changed) {
-        vscode.window.setStatusBarMessage('img2iterm: theme already matches the wallpaper', 3000);
+        vscode.window.setStatusBarMessage('Matiz: theme already matches the wallpaper', 3000);
       }
     }),
-    vscode.commands.registerCommand('img2iterm.useTheme', async () => {
+    vscode.commands.registerCommand('matiz.useTheme', async () => {
       await regenerate();
       await vscode.workspace.getConfiguration('workbench').update('colorTheme', THEME, vscode.ConfigurationTarget.Global);
     }),
-    vscode.commands.registerCommand('img2iterm.removeCustomizations', async () => {
+    vscode.commands.registerCommand('matiz.removeCustomizations', async () => {
       for (const section of SECTIONS) await setScoped(section, undefined);
       lastStamp = null;
-      vscode.window.showInformationMessage('img2iterm: generated colors removed from settings.');
+      vscode.window.showInformationMessage('Matiz: generated colors removed from settings.');
     }),
 
     vscode.window.onDidChangeWindowState((state) => state.focused && autoRefresh()),
     vscode.window.onDidChangeActiveColorTheme(() => autoRefresh()),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (!e.affectsConfiguration('img2iterm')) return;
+      if (!e.affectsConfiguration('matiz')) return;
       watcher.update();
-      // Changing the accent or img2iterm flags applies right away
+      // Changing the accent or matiz flags applies right away
       if (themeActive()) regenerate({ automatic: true });
     }),
   );

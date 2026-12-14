@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the .vsix without network access or dependencies (a .vsix is a zip
 # with a manifest). Install it with:
-#   codium --install-extension img2iterm-wallpaper-theme-<version>.vsix
+#   codium --install-extension matiz-wallpaper-theme-<version>.vsix
 set -eu
 cd "$(dirname "$0")"
 

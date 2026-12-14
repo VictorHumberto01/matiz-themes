@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keeps an iTerm2 profile in sync with the macOS wallpaper, using img2iterm.
+"""Keeps an iTerm2 profile in sync with the macOS wallpaper, using matiz.
 
 The colors are written as an iTerm2 Dynamic Profile. iTerm2 reloads dynamic
 profiles as soon as their file changes, so sessions using the profile update
@@ -8,7 +8,7 @@ in place, with no escape sequences or shell startup logic.
 Installed as an iTerm2 AutoLaunch script, it starts with iTerm2 and exits when
 iTerm2 quits. While it runs, it waits on kqueue for two things: a change in
 the folder where macOS records the wallpaper, and iTerm2 exiting. Waiting uses
-no CPU; when the wallpaper changes, img2iterm runs once (about 30 ms).
+no CPU; when the wallpaper changes, matiz runs once (about 30 ms).
 
 Only the Python standard library is used. Run with --once to write the
 profile and exit.
@@ -22,24 +22,24 @@ import subprocess
 import sys
 import time
 
-PROFILE_NAME = "img2iterm Wallpaper"
+PROFILE_NAME = "Matiz Wallpaper"
 PROFILE_GUID = "33E22518-7C49-4E7A-96AC-BBD681743413"
 
 # Everything except the colors (font, keys, window...) comes from this
 # profile. If no profile has this name, iTerm2 uses the default profile
 PARENT_PROFILE = "Default"
 
-# Extra img2iterm flags, such as ["-d", "30"]. Use the same ones everywhere
-# img2iterm runs, so they share its cache and palette
-IMG2ITERM_ARGS = []
+# Extra matiz flags, such as ["-d", "30"]. Use the same ones everywhere
+# matiz runs, so they share its cache and palette
+MATIZ_ARGS = []
 
 HOME = os.path.expanduser("~")
-PROFILE_PATH = os.path.join(HOME, "Library", "Application Support", "iTerm2", "DynamicProfiles", "img2iterm.json")
+PROFILE_PATH = os.path.join(HOME, "Library", "Application Support", "iTerm2", "DynamicProfiles", "matiz.json")
 WALLPAPER_STORE = os.path.join(HOME, "Library", "Application Support", "com.apple.wallpaper", "Store")
 WALLPAPER_INDEX = os.path.join(WALLPAPER_STORE, "Index.plist")
 # Temporary files go outside DynamicProfiles: iTerm2 reloads every file in
 # that folder, and a partially written one would block all updates
-STAGING_DIR = os.path.join(HOME, ".config", "img2iterm")
+STAGING_DIR = os.path.join(HOME, ".config", "matiz")
 
 DEBOUNCE_SECONDS = 1.5
 O_EVTONLY = 0x8000  # Open for event notifications only (macOS)
@@ -47,27 +47,27 @@ O_EVTONLY = 0x8000  # Open for event notifications only (macOS)
 
 def log(message):
     # AutoLaunch output appears in iTerm2's Script Console
-    print(f"img2iterm_sync: {message}", file=sys.stderr, flush=True)
+    print(f"matiz_sync: {message}", file=sys.stderr, flush=True)
 
 
-def find_img2iterm():
+def find_matiz():
     # iTerm2 starts scripts with a minimal PATH, so check the usual locations
-    candidates = [os.environ.get("IMG2ITERM")]
-    candidates += [os.path.join(d, "img2iterm") for d in os.environ.get("PATH", "").split(os.pathsep) if d]
-    candidates += [os.path.join(HOME, "go", "bin", "img2iterm"), "/opt/homebrew/bin/img2iterm", "/usr/local/bin/img2iterm"]
+    candidates = [os.environ.get("MATIZ")]
+    candidates += [os.path.join(d, "matiz") for d in os.environ.get("PATH", "").split(os.pathsep) if d]
+    candidates += [os.path.join(HOME, "go", "bin", "matiz"), "/opt/homebrew/bin/matiz", "/usr/local/bin/matiz"]
     for path in candidates:
         if path and os.path.isfile(path) and os.access(path, os.X_OK):
             return path
-    raise RuntimeError("img2iterm not found; install it with `go install github.com/VictorHumberto01/img2iterm@latest`")
+    raise RuntimeError("matiz not found; install it with `go install github.com/VictorHumberto01/matiz@latest`")
 
 
 def get_palette():
-    """Runs img2iterm on the current wallpaper and parses the colors from the
+    """Runs matiz on the current wallpaper and parses the colors from the
     escape sequences it prints: 4;<index> for the ANSI palette, 10, 11 and 12
     for foreground, background and cursor"""
-    result = subprocess.run([find_img2iterm(), *IMG2ITERM_ARGS], capture_output=True, timeout=60)
+    result = subprocess.run([find_matiz(), *MATIZ_ARGS], capture_output=True, timeout=60)
     if result.returncode != 0:
-        raise RuntimeError(f"img2iterm failed: {(result.stdout + result.stderr).decode(errors='replace').strip()}")
+        raise RuntimeError(f"matiz failed: {(result.stdout + result.stderr).decode(errors='replace').strip()}")
 
     ansi, special = {}, {}
     for code, index, color in re.findall(rb"\x1b\](\d+);(?:(\d+);)?(#[0-9a-fA-F]{6})", result.stdout):
@@ -80,7 +80,7 @@ def get_palette():
     missing = [f"ansi {i}" for i in range(16) if i not in ansi]
     missing += [name for code, name in (("10", "foreground"), ("11", "background")) if code not in special]
     if missing:
-        raise RuntimeError(f"unexpected img2iterm output, missing {', '.join(missing)}")
+        raise RuntimeError(f"unexpected matiz output, missing {', '.join(missing)}")
     return {
         "ansi": [ansi[i] for i in range(16)],
         "foreground": special["10"],

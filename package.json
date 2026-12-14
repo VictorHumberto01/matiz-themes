@@ -1,13 +1,13 @@
 {
-  "name": "img2iterm-wallpaper-theme",
-  "displayName": "img2iterm Wallpaper Theme",
-  "description": "A color theme generated from your current macOS wallpaper by img2iterm, updated while the editor is open.",
-  "version": "0.4.0",
-  "publisher": "img2iterm",
+  "name": "matiz-wallpaper-theme",
+  "displayName": "Matiz Wallpaper Theme",
+  "description": "A color theme generated from your current macOS wallpaper by matiz, updated while the editor is open.",
+  "version": "0.5.0",
+  "publisher": "matiz",
   "license": "GPL-2.0-only",
   "repository": {
     "type": "git",
-    "url": "https://github.com/VictorHumberto01/img2iterm-extensions.git"
+    "url": "https://github.com/VictorHumberto01/matiz-themes.git"
   },
   "engines": {
     "vscode": "^1.75.0"
@@ -18,7 +18,7 @@
   "keywords": [
     "theme",
     "wallpaper",
-    "img2iterm",
+    "matiz",
     "dynamic"
   ],
   "main": "./vscode/extension.js",
@@ -31,47 +31,47 @@
   "contributes": {
     "themes": [
       {
-        "label": "img2iterm Wallpaper",
+        "label": "Matiz Wallpaper",
         "uiTheme": "vs-dark",
-        "path": "./themes/img2iterm-wallpaper.json"
+        "path": "./themes/matiz-wallpaper.json"
       }
     ],
     "commands": [
       {
-        "command": "img2iterm.refresh",
-        "title": "img2iterm: Regenerate Theme from Wallpaper"
+        "command": "matiz.refresh",
+        "title": "Matiz: Regenerate Theme from Wallpaper"
       },
       {
-        "command": "img2iterm.useTheme",
-        "title": "img2iterm: Use Wallpaper Theme"
+        "command": "matiz.useTheme",
+        "title": "Matiz: Use Wallpaper Theme"
       },
       {
-        "command": "img2iterm.removeCustomizations",
-        "title": "img2iterm: Remove Generated Colors from Settings"
+        "command": "matiz.removeCustomizations",
+        "title": "Matiz: Remove Generated Colors from Settings"
       }
     ],
     "configuration": {
-      "title": "img2iterm Wallpaper Theme",
+      "title": "Matiz Wallpaper Theme",
       "properties": {
-        "img2iterm.autoUpdate": {
+        "matiz.autoUpdate": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Regenerate the theme when the wallpaper changes, while the editor is open and the theme is active. Nothing keeps running when the editor is closed. When off, use **img2iterm: Regenerate Theme from Wallpaper**."
+          "markdownDescription": "Regenerate the theme when the wallpaper changes, while the editor is open and the theme is active. Nothing keeps running when the editor is closed. When off, use **Matiz: Regenerate Theme from Wallpaper**."
         },
-        "img2iterm.path": {
+        "matiz.path": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Path to the `img2iterm` binary. When empty, it is looked up in `PATH`, `~/go/bin`, `/opt/homebrew/bin` and `/usr/local/bin`."
+          "markdownDescription": "Path to the `matiz` binary. When empty, it is looked up in `PATH`, `~/go/bin`, `/opt/homebrew/bin` and `/usr/local/bin`."
         },
-        "img2iterm.args": {
+        "matiz.args": {
           "type": "array",
           "items": {
             "type": "string"
           },
           "default": [],
-          "markdownDescription": "Extra flags passed to `img2iterm`, for example `[\"-d\", \"30\"]` to keep the usual color identities. Use the same flags as your shell so the terminal and editor match and share img2iterm's cache."
+          "markdownDescription": "Extra flags passed to `matiz`, for example `[\"-d\", \"30\"]` to keep the usual color identities. Use the same flags as your shell so the terminal and editor match and share matiz's cache."
         },
-        "img2iterm.accent": {
+        "matiz.accent": {
           "type": "string",
           "default": "blue",
           "enum": [
@@ -90,19 +90,19 @@
           ],
           "description": "Palette color used as the accent (focused borders, active tab, buttons, selection)."
         },
-        "img2iterm.syntaxSaturation": {
+        "matiz.syntaxSaturation": {
           "type": "number",
           "default": 1.6,
           "minimum": 1,
           "maximum": 3,
-          "markdownDescription": "Multiplies the saturation (OKLCH chroma) of code colors, so token kinds are easier to tell apart. `1` keeps the terminal's saturation. Only affects syntax highlighting; the UI and terminal keep the img2iterm palette."
+          "markdownDescription": "Multiplies the saturation (OKLCH chroma) of code colors, so token kinds are easier to tell apart. `1` keeps the terminal's saturation. Only affects syntax highlighting; the UI and terminal keep the matiz palette."
         },
-        "img2iterm.syntaxHueSpacing": {
+        "matiz.syntaxHueSpacing": {
           "type": "number",
           "default": 45,
           "minimum": 0,
           "maximum": 60,
-          "markdownDescription": "Minimum hue distance, in degrees, between the six main code colors. Hues are moved as little as possible to reach it, keeping their order. `0` keeps img2iterm's hues, which may be close together on one- or two-color wallpapers; `60` spreads them evenly around the color wheel."
+          "markdownDescription": "Minimum hue distance, in degrees, between the six main code colors. Hues are moved as little as possible to reach it, keeping their order. `0` keeps matiz's hues, which may be close together on one- or two-color wallpapers; `60` spreads them evenly around the color wheel."
         }
       }
     }

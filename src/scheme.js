@@ -58,7 +58,7 @@ const SYNTAX = {
 };
 
 // saturation and spacing only affect code colors (see syntax-colors.js); the
-// UI, status colors and terminal keep the exact img2iterm palette
+// UI, status colors and terminal keep the exact matiz palette
 function buildScheme(palette, { accent = 'blue', saturation = 1.6, spacing = 45 } = {}) {
   const { ansi, background: bg, foreground: fg } = palette;
   const named = Object.fromEntries(ANSI_NAMES.map((name, i) => [name, ansi[i]]));
@@ -95,7 +95,7 @@ function buildScheme(palette, { accent = 'blue', saturation = 1.6, spacing = 45 
     text: {
       primary: fg,
       secondary: ansi[7],
-      muted: ansi[8], // img2iterm gives it 3:1 contrast against the background
+      muted: ansi[8], // matiz gives it 3:1 contrast against the background
       disabled: mix(fg, bg, 0.6),
       punctuation,
     },

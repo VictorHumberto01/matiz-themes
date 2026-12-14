@@ -1,4 +1,4 @@
-// Runs img2iterm and reads the palette it generates from the current wallpaper
+// Runs matiz and reads the palette it generates from the current wallpaper
 'use strict';
 
 const { execFile } = require('node:child_process');
@@ -6,22 +6,22 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-// Where img2iterm is usually installed. Editors and launchd start with a
+// Where matiz is usually installed. Editors and launchd start with a
 // minimal PATH, so the usual locations are checked explicitly
 function candidatePaths(explicit) {
   const home = os.homedir();
   const fromPath = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
   return [
     explicit,
-    process.env.IMG2ITERM,
-    ...fromPath.map((dir) => path.join(dir, 'img2iterm')),
-    path.join(home, 'go', 'bin', 'img2iterm'),
-    '/opt/homebrew/bin/img2iterm',
-    '/usr/local/bin/img2iterm',
+    process.env.MATIZ,
+    ...fromPath.map((dir) => path.join(dir, 'matiz')),
+    path.join(home, 'go', 'bin', 'matiz'),
+    '/opt/homebrew/bin/matiz',
+    '/usr/local/bin/matiz',
   ].filter(Boolean);
 }
 
-function findImg2iterm(explicit) {
+function findMatiz(explicit) {
   for (const candidate of candidatePaths(explicit)) {
     const resolved = candidate.startsWith('~') ? path.join(os.homedir(), candidate.slice(1)) : candidate;
     try {
@@ -32,12 +32,12 @@ function findImg2iterm(explicit) {
     }
   }
   throw new Error(
-    'img2iterm not found. Install it with `go install github.com/VictorHumberto01/img2iterm@latest` ' +
+    'matiz not found. Install it with `go install github.com/VictorHumberto01/matiz@latest` ' +
       'or set its path in the settings.',
   );
 }
 
-// img2iterm prints OSC escape sequences: 4;<index>;<color> for the ANSI
+// matiz prints OSC escape sequences: 4;<index>;<color> for the ANSI
 // palette, and 10, 11 and 12 for foreground, background and cursor
 function parseSequences(text) {
   const ansi = [];
@@ -53,7 +53,7 @@ function parseSequences(text) {
   if (!special['10']) missing.push('foreground');
   if (!special['11']) missing.push('background');
   if (missing.length) {
-    throw new Error(`Unexpected img2iterm output, missing ${missing.join(', ')}: ${JSON.stringify(text.slice(0, 200))}`);
+    throw new Error(`Unexpected matiz output, missing ${missing.join(', ')}: ${JSON.stringify(text.slice(0, 200))}`);
   }
 
   return {
@@ -64,14 +64,14 @@ function parseSequences(text) {
   };
 }
 
-// Without -i, img2iterm uses the current wallpaper and reuses a cached palette
+// Without -i, matiz uses the current wallpaper and reuses a cached palette
 // until it changes, so calling it often is cheap (about 30 ms)
 function getPalette({ binary, args = [] } = {}) {
-  const bin = findImg2iterm(binary);
+  const bin = findMatiz(binary);
   return new Promise((resolve, reject) => {
     execFile(bin, args, { timeout: 60_000, maxBuffer: 1 << 20 }, (err, stdout, stderr) => {
       if (err) {
-        reject(new Error(`img2iterm failed: ${(stdout + stderr).trim() || err.message}`));
+        reject(new Error(`matiz failed: ${(stdout + stderr).trim() || err.message}`));
         return;
       }
       try {
@@ -83,4 +83,4 @@ function getPalette({ binary, args = [] } = {}) {
   });
 }
 
-module.exports = { getPalette, parseSequences, findImg2iterm };
+module.exports = { getPalette, parseSequences, findMatiz };

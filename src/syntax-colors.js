@@ -3,7 +3,7 @@
 // one- or two-hue wallpaper all six colors can end up within a narrow hue
 // range. In code, telling token kinds apart matters more, so this raises the
 // chroma and spreads the hues to a minimum spacing, moving each as little as
-// possible and keeping img2iterm's lightness and color order
+// possible and keeping matiz's lightness and color order
 'use strict';
 
 const { hexToOklch, oklchToHex, contrastRatio } = require('./oklch');
@@ -30,7 +30,7 @@ function nonDecreasingFit(y) {
 
 // Moves the hues as little as possible (least squares) so that, in their
 // current order around the circle, neighbors are at least minGap apart.
-// Same approach as img2iterm's separateHues
+// Same approach as matiz's separateHues
 function spreadHues(hues, minGap) {
   const n = hues.length;
   if (minGap <= 0 || n < 2) return hues.slice();
@@ -72,7 +72,7 @@ function withContrast(L, C, h, bg) {
 
 // Returns a copy of the 16 ANSI colors where 1-6 and 9-14 are more vivid and
 // further apart. saturation multiplies chroma; spacing is the minimum hue gap
-// in degrees between the six colors (0 keeps img2iterm's hues)
+// in degrees between the six colors (0 keeps matiz's hues)
 function vividPalette(ansi, background, { saturation = 1.6, spacing = 45 } = {}) {
   const normal = [1, 2, 3, 4, 5, 6].map((i) => hexToOklch(ansi[i]));
   const hues = spreadHues(

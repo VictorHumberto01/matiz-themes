@@ -1,12 +1,14 @@
-# img2iterm editor themes
+# matiz-themes
 
-iTerm2, VS Code and Zed themes generated from your current macOS wallpaper by [img2iterm](https://github.com/VictorHumberto01/img2iterm), so your editors and terminal match.
+iTerm2, VS Code and Zed themes generated from your current macOS wallpaper by [matiz](https://github.com/VictorHumberto01/matiz), so your editors and terminal match.
+
+The project was previously called img2iterm-extensions; see [Migrating from img2iterm](#migrating-from-img2iterm).
 
 Nothing runs when the apps are closed:
 
 - **iTerm2**: a dynamic profile, kept in sync by an iTerm2 AutoLaunch script, only while iTerm2 is open. No shell startup logic needed.
-- **VS Code / VSCodium**: an extension that adds the theme **img2iterm Wallpaper** and updates it when the wallpaper changes, only while the editor is open.
-- **Zed**: a generator that writes `~/.config/zed/themes/img2iterm.json` when the wallpaper changes, only while Zed is open. Zed reloads the theme file as soon as it changes.
+- **VS Code / VSCodium**: an extension that adds the theme **Matiz Wallpaper** and updates it when the wallpaper changes, only while the editor is open.
+- **Zed**: a generator that writes `~/.config/zed/themes/matiz.json` when the wallpaper changes, only while Zed is open. Zed reloads the theme file as soon as it changes.
 
 ## Table of Contents
 
@@ -17,16 +19,17 @@ Nothing runs when the apps are closed:
 - [VS Code / VSCodium](#vs-code--vscodium)
 - [Zed](#zed)
 - [Notes](#notes)
+- [Migrating from img2iterm](#migrating-from-img2iterm)
 - [Development](#development)
 - [License](#license)
 
 ## Requirements
 
-- macOS (img2iterm detects the wallpaper through macOS APIs).
-- [img2iterm](https://github.com/VictorHumberto01/img2iterm):
+- macOS (matiz detects the wallpaper through macOS APIs).
+- [matiz](https://github.com/VictorHumberto01/matiz):
 
   ```sh
-  go install github.com/VictorHumberto01/img2iterm@latest
+  go install github.com/VictorHumberto01/matiz@latest
   ```
 
 - Node.js 18 or later, for Zed. The VS Code extension uses the editor's own runtime.
@@ -35,35 +38,35 @@ Nothing runs when the apps are closed:
 ## Quick start
 
 ```sh
-git clone https://github.com/VictorHumberto01/img2iterm-extensions.git
-cd img2iterm-extensions
+git clone https://github.com/VictorHumberto01/matiz-themes.git
+cd matiz-themes
 
 # iTerm2
 iterm/install.sh
 
 # VS Code / VSCodium
 ./build-vsix.sh
-codium --install-extension img2iterm-wallpaper-theme-*.vsix   # or: code --install-extension ...
+codium --install-extension matiz-wallpaper-theme-*.vsix   # or: code --install-extension ...
 
 # Zed: add the server below to ~/.config/zed/settings.json (see "Zed")
 ```
 
 Then:
 
-- **iTerm2**: follow the steps the installer prints: set **img2iterm Wallpaper** as the default profile and remove `img2iterm` from your shell startup file.
-- **VS Code / VSCodium**: run **img2iterm: Use Wallpaper Theme** from the command palette (`cmd-shift-p`). From then on the theme follows the wallpaper.
-- **Zed**: add the `context_servers` entry from [Automatic updates](#automatic-updates-in-zed) to your settings, then select **img2iterm Wallpaper** in the theme selector (`cmd-k cmd-t`). From then on the theme follows the wallpaper.
+- **iTerm2**: follow the steps the installer prints: set **Matiz Wallpaper** as the default profile and remove `matiz` from your shell startup file.
+- **VS Code / VSCodium**: run **Matiz: Use Wallpaper Theme** from the command palette (`cmd-shift-p`). From then on the theme follows the wallpaper.
+- **Zed**: add the `context_servers` entry from [Automatic updates](#automatic-updates-in-zed) to your settings, then select **Matiz Wallpaper** in the theme selector (`cmd-k cmd-t`). From then on the theme follows the wallpaper.
 
 ## How it works
 
-Both editors run `img2iterm` without `-i`. It picks up the current wallpaper and reuses its cached palette until the wallpaper changes, so each run takes about 30 ms. Its output contains the 16 ANSI colors plus the background and foreground, and the shared code in `src/` maps them to editor roles:
+Both editors run `matiz` without `-i`. It picks up the current wallpaper and reuses its cached palette until the wallpaper changes, so each run takes about 30 ms. Its output contains the 16 ANSI colors plus the background and foreground, and the shared code in `src/` maps them to editor roles:
 
 | Role | Color |
 |------|-------|
-| Editor background, terminal | img2iterm background |
+| Editor background, terminal | matiz background |
 | Side bars and panels / title and status bars | background, 15% / 30% darker |
-| Text | img2iterm foreground |
-| Comments, placeholders | bright black (8), which img2iterm keeps at 3:1 contrast |
+| Text | matiz foreground |
+| Comments, placeholders | bright black (8), which matiz keeps at 3:1 contrast |
 | Keywords | from magenta (5) |
 | Functions | from blue (4) |
 | Types | from yellow (3) |
@@ -75,26 +78,26 @@ Both editors run `img2iterm` without `-i`. It picks up the current wallpaper and
 | Accent (focus, active tab, buttons, selection) | blue (4), configurable |
 | Errors / warnings / info / success | red / yellow / blue / green |
 
-Since img2iterm only generates dark palettes, the theme is always dark.
+Since matiz only generates dark palettes, the theme is always dark.
 
 ### Code colors
 
-A terminal palette favors the wallpaper's look. With a wallpaper of one or two hues, img2iterm may place all six colors within a narrow range, for example every hue between 60° and 190°, all yellows and greens. In code, telling token kinds apart matters more, so code colors are derived from the palette in OKLCH:
+A terminal palette favors the wallpaper's look. With a wallpaper of one or two hues, matiz may place all six colors within a narrow range, for example every hue between 60° and 190°, all yellows and greens. In code, telling token kinds apart matters more, so code colors are derived from the palette in OKLCH:
 
 1. **Saturation**: chroma is multiplied by the saturation setting (1.6 by default), limited to what fits in sRGB.
-2. **Hue spacing**: hues are moved as little as possible (least squares, the same method img2iterm uses) so that neighbors are at least the spacing setting apart (45° by default). Colors keep their order around the wheel and their lightness, so they still start from the wallpaper's tones.
+2. **Hue spacing**: hues are moved as little as possible (least squares, the same method matiz uses) so that neighbors are at least the spacing setting apart (45° by default). Colors keep their order around the wheel and their lightness, so they still start from the wallpaper's tones.
 3. **Contrast**: each color keeps at least 4.5:1 contrast against the background.
 
 With the defaults, on a green and yellow wallpaper, the smallest perceptual (OKLab) distance between code colors went from 0.058 to 0.103. Because hues move, a role's color can differ from its source ANSI color: "red" may become orange, for example.
 
-Only syntax highlighting and bracket pair colors use these colors. The UI, error and warning colors, and the integrated terminal keep the exact img2iterm palette, so the integrated terminal matches your terminal.
+Only syntax highlighting and bracket pair colors use these colors. The UI, error and warning colors, and the integrated terminal keep the exact matiz palette, so the integrated terminal matches your terminal.
 
 ## iTerm2
 
 Instead of applying colors with escape sequences from your shell startup file, the colors live in an iTerm2 profile:
 
-- **Dynamic profile**: `~/Library/Application Support/iTerm2/DynamicProfiles/img2iterm.json` defines the profile **img2iterm Wallpaper**. It only sets colors and inherits everything else (font, keys, window) from the profile named `Default`. iTerm2 reloads dynamic profiles as soon as their file changes, so open sessions using the profile change colors in place.
-- **AutoLaunch script**: `iterm/img2iterm_sync.py`, installed in `~/Library/Application Support/iTerm2/Scripts/AutoLaunch`, starts with iTerm2. It regenerates the profile right away, then waits on kqueue for the folder where macOS records the wallpaper to change, and for iTerm2 to exit. Waiting uses no CPU; when the wallpaper changes, img2iterm runs once (about 30 ms). When iTerm2 quits, the script exits.
+- **Dynamic profile**: `~/Library/Application Support/iTerm2/DynamicProfiles/matiz.json` defines the profile **Matiz Wallpaper**. It only sets colors and inherits everything else (font, keys, window) from the profile named `Default`. iTerm2 reloads dynamic profiles as soon as their file changes, so open sessions using the profile change colors in place.
+- **AutoLaunch script**: `iterm/matiz_sync.py`, installed in `~/Library/Application Support/iTerm2/Scripts/AutoLaunch`, starts with iTerm2. It regenerates the profile right away, then waits on kqueue for the folder where macOS records the wallpaper to change, and for iTerm2 to exit. Waiting uses no CPU; when the wallpaper changes, matiz runs once (about 30 ms). When iTerm2 quits, the script exits.
 
 ### Install
 
@@ -104,25 +107,25 @@ iterm/install.sh
 
 The installer copies the script to the AutoLaunch folder and writes the profile right away. Then:
 
-1. In **iTerm2 → Settings → Profiles**, select **img2iterm Wallpaper**, then **Other Actions… → Set as Default**.
-2. Remove the `img2iterm` line from your shell startup file. Escape sequences set colors per session and would override the profile.
+1. In **iTerm2 → Settings → Profiles**, select **Matiz Wallpaper**, then **Other Actions… → Set as Default**.
+2. Remove the `matiz` line from your shell startup file. Escape sequences set colors per session and would override the profile.
 3. The script uses only the Python standard library, but iTerm2 runs AutoLaunch scripts with its own Python runtime. If it is not installed, iTerm2 offers to download it, or use **Scripts → Manage → Install Python Runtime**.
-4. Start the script with **Scripts → AutoLaunch → img2iterm_sync.py**, or restart iTerm2.
+4. Start the script with **Scripts → AutoLaunch → matiz_sync.py**, or restart iTerm2.
 
-The installed script is a copy: after changing `iterm/img2iterm_sync.py`, run the installer again. To remove both the script and the profile, run `iterm/install.sh --uninstall`.
+The installed script is a copy: after changing `iterm/matiz_sync.py`, run the installer again. To remove both the script and the profile, run `iterm/install.sh --uninstall`.
 
 ### Options
 
-Constants at the top of `iterm/img2iterm_sync.py`:
+Constants at the top of `iterm/matiz_sync.py`:
 
 | Constant | Default | Description |
 |----------|---------|-------------|
 | `PARENT_PROFILE` | `"Default"` | Profile to inherit everything but the colors from. |
-| `IMG2ITERM_ARGS` | `[]` | Extra img2iterm flags, such as `["-d", "30"]`. |
+| `MATIZ_ARGS` | `[]` | Extra matiz flags, such as `["-d", "30"]`. |
 
 The profile turns off **Use separate colors for light and dark mode**, which the parent may have on, since its light and dark colors would take precedence over the generated ones.
 
-Errors and updates appear in iTerm2's Script Console (**Scripts → Manage → Console**). To regenerate the profile by hand, run `python3 iterm/img2iterm_sync.py --once`.
+Errors and updates appear in iTerm2's Script Console (**Scripts → Manage → Console**). To regenerate the profile by hand, run `python3 iterm/matiz_sync.py --once`.
 
 ## VS Code / VSCodium
 
@@ -130,32 +133,32 @@ Errors and updates appear in iTerm2's Script Console (**Scripts → Manage → C
 
 The extension runs inside the editor's extension host, so it stops when the editor closes. While the editor is open and the theme is active:
 
-- It watches the folder where macOS records the wallpaper (`~/Library/Application Support/com.apple.wallpaper/Store`). The watch uses no CPU while idle; when the wallpaper changes, img2iterm runs once (about 30 ms).
-- When the window gains focus, it checks the modification time of that folder's index, which takes microseconds, and only runs img2iterm if it changed or 5 minutes have passed. This catches wallpapers that rotate on a schedule.
+- It watches the folder where macOS records the wallpaper (`~/Library/Application Support/com.apple.wallpaper/Store`). The watch uses no CPU while idle; when the wallpaper changes, matiz runs once (about 30 ms).
+- When the window gains focus, it checks the modification time of that folder's index, which takes microseconds, and only runs matiz if it changed or 5 minutes have passed. This catches wallpapers that rotate on a schedule.
 - When you switch to the theme, it generates the colors right away.
 
-Set `img2iterm.autoUpdate` to `false` to update only with the commands below.
+Set `matiz.autoUpdate` to `false` to update only with the commands below.
 
 ### Commands
 
 | Command | Description |
 |---------|-------------|
-| **img2iterm: Regenerate Theme from Wallpaper** | Run after changing the wallpaper. If the theme is not active, offers to switch to it. |
-| **img2iterm: Use Wallpaper Theme** | Regenerates the colors and switches to the theme. |
-| **img2iterm: Remove Generated Colors from Settings** | Removes everything the extension wrote to your settings. |
+| **Matiz: Regenerate Theme from Wallpaper** | Run after changing the wallpaper. If the theme is not active, offers to switch to it. |
+| **Matiz: Use Wallpaper Theme** | Regenerates the colors and switches to the theme. |
+| **Matiz: Remove Generated Colors from Settings** | Removes everything the extension wrote to your settings. |
 
-Changing an `img2iterm.*` setting while the theme is active regenerates the colors right away. Errors and each update are logged to the **img2iterm** output channel.
+Changing a `matiz.*` setting while the theme is active regenerates the colors right away. Errors and each update are logged to the **Matiz** output channel.
 
 ### Settings
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `img2iterm.autoUpdate` | `true` | Regenerate the theme when the wallpaper changes, while the editor is open. |
-| `img2iterm.path` | `""` | Path to `img2iterm`. When empty, `PATH`, `~/go/bin`, `/opt/homebrew/bin` and `/usr/local/bin` are searched. |
-| `img2iterm.args` | `[]` | Extra img2iterm flags, such as `["-d", "30"]`. See [Notes](#notes). |
-| `img2iterm.accent` | `"blue"` | Palette color used as the accent. |
-| `img2iterm.syntaxSaturation` | `1.6` | Code color saturation multiplier, from 1 (terminal saturation) to 3. |
-| `img2iterm.syntaxHueSpacing` | `45` | Minimum hue gap between code colors, from 0 (img2iterm hues) to 60 (evenly spread). |
+| `matiz.autoUpdate` | `true` | Regenerate the theme when the wallpaper changes, while the editor is open. |
+| `matiz.path` | `""` | Path to `matiz`. When empty, `PATH`, `~/go/bin`, `/opt/homebrew/bin` and `/usr/local/bin` are searched. |
+| `matiz.args` | `[]` | Extra matiz flags, such as `["-d", "30"]`. See [Notes](#notes). |
+| `matiz.accent` | `"blue"` | Palette color used as the accent. |
+| `matiz.syntaxSaturation` | `1.6` | Code color saturation multiplier, from 1 (terminal saturation) to 3. |
+| `matiz.syntaxHueSpacing` | `45` | Minimum hue gap between code colors, from 0 (matiz hues) to 60 (evenly spread). |
 
 ### How the colors are applied
 
@@ -163,10 +166,10 @@ VS Code reads an extension's theme file only when the theme loads, so updating t
 
 ```jsonc
 "workbench.colorCustomizations": {
-  "[img2iterm Wallpaper]": { "editor.background": "#0b151c", ... }
+  "[Matiz Wallpaper]": { "editor.background": "#0b151c", ... }
 },
-"editor.tokenColorCustomizations": { "[img2iterm Wallpaper]": { ... } },
-"editor.semanticTokenColorCustomizations": { "[img2iterm Wallpaper]": { ... } }
+"editor.tokenColorCustomizations": { "[Matiz Wallpaper]": { ... } },
+"editor.semanticTokenColorCustomizations": { "[Matiz Wallpaper]": { ... } }
 ```
 
 Customizations apply instantly and only affect this theme. Your other entries in these settings are kept, and the settings are only rewritten when the colors change.
@@ -177,13 +180,13 @@ Zed extensions are static: they cannot generate a theme, and Zed offers no API t
 
 ### Automatic updates in Zed
 
-Zed starts every MCP server configured under `context_servers` as soon as it opens a project, and kills it when the project closes or Zed quits. `zed/img2zed.js --watch` uses this: it answers the MCP handshake, offers no tools, and while it runs, regenerates the theme when the wallpaper changes. Add to `~/.config/zed/settings.json`, with the paths of your Node.js and of this clone:
+Zed starts every MCP server configured under `context_servers` as soon as it opens a project, and kills it when the project closes or Zed quits. `zed/matiz-zed.js --watch` uses this: it answers the MCP handshake, offers no tools, and while it runs, regenerates the theme when the wallpaper changes. Add to `~/.config/zed/settings.json`, with the paths of your Node.js and of this clone:
 
 ```jsonc
 "context_servers": {
-  "img2iterm-theme": {
+  "matiz-theme": {
     "command": "/opt/homebrew/bin/node",
-    "args": ["/path/to/img2iterm-extensions/zed/img2zed.js", "--watch"],
+    "args": ["/path/to/matiz-themes/zed/matiz-zed.js", "--watch"],
     "env": {}
   }
 }
@@ -191,12 +194,12 @@ Zed starts every MCP server configured under `context_servers` as soon as it ope
 
 While Zed is open:
 
-- The server watches the folder where macOS records the wallpaper. The watch uses no CPU while idle; when the wallpaper changes, img2iterm runs once (about 30 ms).
+- The server watches the folder where macOS records the wallpaper. The watch uses no CPU while idle; when the wallpaper changes, matiz runs once (about 30 ms).
 - The theme is also regenerated when the server starts, so a wallpaper changed while Zed was closed is picked up when Zed opens.
-- Zed starts one server per open project window. Only one of them regenerates the theme, the one holding a lock (a Unix socket at `~/.config/img2iterm/zed-watch.sock`); if it exits, another takes over at the next change.
+- Zed starts one server per open project window. Only one of them regenerates the theme, the one holding a lock (a Unix socket at `~/.config/matiz/zed-watch.sock`); if it exits, another takes over at the next change.
 - If Zed crashes instead of stopping the server, the server exits when its standard input closes.
 
-Other options go after `--watch`, for example `["…/img2zed.js", "--watch", "--accent", "cyan", "--", "-d", "30"]`. For wallpapers that rotate on a schedule, which may not touch the watched folder, add `"--recheck", "5"` to also run img2iterm every 5 minutes.
+Other options go after `--watch`, for example `["…/matiz-zed.js", "--watch", "--accent", "cyan", "--", "-d", "30"]`. For wallpapers that rotate on a schedule, which may not touch the watched folder, add `"--recheck", "5"` to also run matiz every 5 minutes.
 
 Things to know:
 
@@ -206,14 +209,14 @@ Things to know:
 
 ### Manual task
 
-To regenerate only on demand instead, run `zed/install-task.js`. It adds the task **img2iterm: Regenerate Theme from Wallpaper** to `~/.config/zed/tasks.json`, keeping any other tasks there. Run it with **task: spawn** (`alt-shift-t`). It runs without opening a terminal and stays hidden when it succeeds.
+To regenerate only on demand instead, run `zed/install-task.js`. It adds the task **Matiz: Regenerate Theme from Wallpaper** to `~/.config/zed/tasks.json`, keeping any other tasks there. Run it with **task: spawn** (`alt-shift-t`). It runs without opening a terminal and stays hidden when it succeeds.
 
 Zed's `tasks.json` may contain comments, which the installer cannot keep. When the file has any, the installer saves a copy as `tasks.json.bak` first. The task stores the path of this clone; if you move the clone, run the installer again.
 
 Arguments to `install-task.js` are passed to the generator every time the task runs:
 
 ```sh
-zed/install-task.js --accent cyan -- -d 30        # cyan accent, img2iterm -d 30
+zed/install-task.js --accent cyan -- -d 30        # cyan accent, matiz -d 30
 zed/install-task.js --saturation 2 --spacing 55   # code colors further apart
 zed/install-task.js --opacity 0.85                # translucent window, blurred wallpaper behind it
 zed/install-task.js --uninstall
@@ -227,41 +230,50 @@ To use the theme only in dark mode, set it in Zed's `settings.json`:
 "theme": {
   "mode": "system",
   "light": "Ayu Light",
-  "dark": "img2iterm Wallpaper"
+  "dark": "Matiz Wallpaper"
 }
 ```
 
 ### Running the generator directly
 
 ```sh
-zed/img2zed.js [options] [-- <img2iterm flags>]
+zed/matiz-zed.js [options] [-- <matiz flags>]
 ```
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `-o, --out` | `~/.config/zed/themes/img2iterm.json` | Theme file. |
-| `-n, --name` | `img2iterm Wallpaper` | Theme name. |
+| `-o, --out` | `~/.config/zed/themes/matiz.json` | Theme file. |
+| `-n, --name` | `Matiz Wallpaper` | Theme name. |
 | `-a, --accent` | `blue` | Accent color: `red`, `cyan`, `brightMagenta` and so on. |
 | `-s, --saturation` | `1.6` | Code color saturation multiplier, from 1 to 3. |
 | `--spacing` | `45` | Minimum hue gap between code colors, in degrees, from 0 to 60. |
 | `--opacity` | `1` | Below 1, the window is translucent and the wallpaper shows through, blurred. |
-| `--img2iterm` | (search) | Path to the img2iterm binary. |
+| `--matiz` | (search) | Path to the matiz binary. |
 | `-w, --watch` | off | Run as an MCP server for Zed, regenerating the theme until Zed stops it. |
-| `--recheck` | `0` | With `--watch`, also run img2iterm every N minutes. |
+| `--recheck` | `0` | With `--watch`, also run matiz every N minutes. |
 
 The file is only rewritten when its contents change.
 
 ## Notes
 
-- Running img2iterm without `-i` also updates `~/.config/img2iterm/colors`, the file your shell replays on startup, so new terminals pick up the same palette. If you pass img2iterm flags such as `-d`, use the same ones in your shell, in `img2iterm.args`, in `IMG2ITERM_ARGS` for iTerm2, and in the Zed settings or task. Otherwise each tool overwrites the others' palette and img2iterm's cache is never reused.
+- Running matiz without `-i` also updates `~/.config/matiz/colors`, the file your shell replays on startup, so new terminals pick up the same palette. If you pass matiz flags such as `-d`, use the same ones in your shell, in `matiz.args`, in `MATIZ_ARGS` for iTerm2, and in the Zed settings or task. Otherwise each tool overwrites the others' palette and matiz's cache is never reused.
 - The wallpaper of the main display is used.
+
+## Migrating from img2iterm
+
+Everything was renamed from img2iterm to matiz: the CLI (`go install github.com/VictorHumberto01/matiz@latest`), the themes (**Matiz Wallpaper**), the VS Code extension and its `matiz.*` settings, and the Zed and iTerm2 files. To move an existing setup:
+
+- **CLI**: install matiz and remove `~/go/bin/img2iterm`. Its configuration moved from `~/.config/img2iterm` to `~/.config/matiz`.
+- **VS Code**: uninstall the img2iterm extension, install the new `.vsix`, rename your `img2iterm.*` settings to `matiz.*`, and remove the `[img2iterm Wallpaper]` entries from `workbench.colorCustomizations`, `editor.tokenColorCustomizations` and `editor.semanticTokenColorCustomizations`.
+- **Zed**: in `settings.json`, point `context_servers` to `zed/matiz-zed.js` and select **Matiz Wallpaper**. Delete `~/.config/zed/themes/img2iterm.json`, and run `zed/install-task.js` again if you use the task.
+- **iTerm2**: stop `img2iterm_sync.py`, delete it from the AutoLaunch folder together with `DynamicProfiles/img2iterm.json`, then run `iterm/install.sh`. The profile keeps its GUID, so it stays the default profile.
 
 ## Development
 
 ```
-iterm/img2iterm_sync.py  iTerm2 AutoLaunch script and dynamic profile writer
+iterm/matiz_sync.py  iTerm2 AutoLaunch script and dynamic profile writer
 iterm/install.sh      installs it
-src/palette.js        runs img2iterm and parses its output
+src/palette.js        runs matiz and parses its output
 src/oklch.js          OKLCH conversions and contrast
 src/syntax-colors.js  more saturated, spaced-out colors for code
 src/scheme.js         palette → editor roles, shared by both editors
@@ -269,7 +281,7 @@ src/vscode-theme.js   roles → VS Code colors and token rules
 src/zed-theme.js      roles → Zed theme (schema v0.2.0)
 vscode/extension.js   VS Code extension
 themes/               VS Code base theme (the colors come from settings)
-zed/img2zed.js        Zed theme generator (--watch: runs while Zed is open)
+zed/matiz-zed.js        Zed theme generator (--watch: runs while Zed is open)
 zed/mcp-stub.js       minimal MCP server that keeps the watcher tied to Zed
 zed/install-task.js   adds the manual Zed task
 build-vsix.sh         packages the extension
@@ -279,4 +291,4 @@ There are no dependencies. `build-vsix.sh` builds the `.vsix` with `zip`, withou
 
 ## License
 
-GNU General Public License v2.0, the same as img2iterm. See [LICENSE](LICENSE).
+GNU General Public License v2.0, the same as matiz. See [LICENSE](LICENSE).

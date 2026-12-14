@@ -195,7 +195,7 @@ function zedStyle(s, { opacity = 1 } = {}) {
     syntax: Object.fromEntries(Object.entries(ZED_SYNTAX).map(([name, role]) => [name, syntaxStyle(s.syntax[role])])),
   };
 
-  // Terminal palette: the exact colors img2iterm applies to the terminal
+  // Terminal palette: the exact colors matiz applies to the terminal
   ZED_ANSI.forEach((name, i) => {
     style[`terminal.ansi.${name}`] = s.ansi[i];
     style[`terminal.ansi.bright_${name}`] = s.ansi[i + 8];
@@ -205,11 +205,11 @@ function zedStyle(s, { opacity = 1 } = {}) {
   return style;
 }
 
-function zedThemeFamily(s, { name = 'img2iterm Wallpaper', opacity = 1 } = {}) {
+function zedThemeFamily(s, { name = 'Matiz Wallpaper', opacity = 1 } = {}) {
   return {
     $schema: 'https://zed.dev/schema/themes/v0.2.0.json',
     name,
-    author: 'img2iterm',
+    author: 'matiz',
     themes: [{ name, appearance: 'dark', style: zedStyle(s, { opacity }) }],
   };
 }

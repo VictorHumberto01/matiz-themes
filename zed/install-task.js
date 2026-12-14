@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Adds a global Zed task that regenerates the theme, so it can be run from the
-// command palette ("task: spawn"). Arguments are passed to img2zed:
+// command palette ("task: spawn"). Arguments are passed to matiz-zed:
 //   zed/install-task.js --accent cyan -- -d 30
 //   zed/install-task.js --uninstall
 'use strict';
@@ -9,9 +9,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const LABEL = 'img2iterm: Regenerate Theme from Wallpaper';
+const LABEL = 'Matiz: Regenerate Theme from Wallpaper';
 const TASKS = path.join(os.homedir(), '.config', 'zed', 'tasks.json');
-const SCRIPT = path.join(__dirname, 'img2zed.js');
+const SCRIPT = path.join(__dirname, 'matiz-zed.js');
 
 function readTasks() {
   let text;

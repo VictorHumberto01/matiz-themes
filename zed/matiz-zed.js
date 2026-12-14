@@ -17,23 +17,23 @@ const { getPalette } = require('../src/palette');
 const { buildScheme } = require('../src/scheme');
 const { zedThemeFamily } = require('../src/zed-theme');
 
-const USAGE = `Usage: img2zed [options] [-- <img2iterm flags>]
+const USAGE = `Usage: matiz-zed [options] [-- <matiz flags>]
 
 Options:
-  -o, --out <file>        Theme file (default: ~/.config/zed/themes/img2iterm.json)
-  -n, --name <name>       Theme name (default: "img2iterm Wallpaper")
+  -o, --out <file>        Theme file (default: ~/.config/zed/themes/matiz.json)
+  -n, --name <name>       Theme name (default: "Matiz Wallpaper")
   -a, --accent <color>    ANSI color used as accent: blue, cyan, magenta... (default: blue)
   -s, --saturation <n>    Code color saturation multiplier, 1 to 3 (default: 1.6)
       --spacing <deg>     Minimum hue gap between code colors, 0 to 60 (default: 45)
       --opacity <0-1>     Window opacity; below 1 the wallpaper shows through, blurred (default: 1)
-      --img2iterm <path>  Path to the img2iterm binary
+      --matiz <path>  Path to the matiz binary
   -w, --watch             Run as an MCP server for Zed and regenerate the theme
                           when the wallpaper changes, until Zed closes it
-      --recheck <min>     With --watch, also run img2iterm every N minutes, for
+      --recheck <min>     With --watch, also run matiz every N minutes, for
                           wallpapers that rotate on a schedule (default: 0, off)
   -h, --help              Show this help
 
-Flags after "--" go to img2iterm, for example: img2zed -- -d 30`;
+Flags after "--" go to matiz, for example: matiz-zed -- -d 30`;
 
 // macOS rewrites this store when the wallpaper changes
 const WALLPAPER_STORE = path.join(os.homedir(), 'Library', 'Application Support', 'com.apple.wallpaper', 'Store');
@@ -43,12 +43,12 @@ function parseOptions() {
     allowPositionals: true,
     options: {
       out: { type: 'string', short: 'o' },
-      name: { type: 'string', short: 'n', default: 'img2iterm Wallpaper' },
+      name: { type: 'string', short: 'n', default: 'Matiz Wallpaper' },
       accent: { type: 'string', short: 'a', default: 'blue' },
       saturation: { type: 'string', short: 's', default: '1.6' },
       spacing: { type: 'string', default: '45' },
       opacity: { type: 'string', default: '1' },
-      img2iterm: { type: 'string' },
+      Matiz: { type: 'string' },
       watch: { type: 'boolean', short: 'w' },
       recheck: { type: 'string', default: '0' },
       help: { type: 'boolean', short: 'h' },
@@ -56,13 +56,13 @@ function parseOptions() {
   });
 
   const opts = {
-    out: values.out || path.join(os.homedir(), '.config', 'zed', 'themes', 'img2iterm.json'),
+    out: values.out || path.join(os.homedir(), '.config', 'zed', 'themes', 'matiz.json'),
     name: values.name,
     accent: values.accent,
     saturation: Number(values.saturation),
     spacing: Number(values.spacing),
     opacity: Number(values.opacity),
-    binary: values.img2iterm,
+    binary: values.matiz,
     args: positionals,
     watch: values.watch,
     recheck: Number(values.recheck),
@@ -103,7 +103,7 @@ async function writeTheme(opts) {
 // this socket regenerates; when it exits, the next instance to see a change
 // takes over. A socket, unlike a PID file, cannot be mistaken for a live owner
 // after the owner is killed: connecting to a stale one fails
-const LOCK = path.join(os.homedir(), '.config', 'img2iterm', 'zed-watch.sock');
+const LOCK = path.join(os.homedir(), '.config', 'matiz', 'zed-watch.sock');
 let lockServer = null;
 
 function acquireLock(retry = true) {
@@ -146,7 +146,7 @@ function releaseLock() {
 
 function watch(opts) {
   // stdout carries the MCP protocol, so logs go to stderr (Zed's log)
-  const log = (line) => process.stderr.write(`img2zed: ${line}\n`);
+  const log = (line) => process.stderr.write(`matiz-zed: ${line}\n`);
   const { serve } = require('./mcp-stub');
 
   let running = false;
@@ -190,7 +190,7 @@ function watch(opts) {
 
   // Ends when Zed closes the project or quits: Zed kills the process, or, if
   // Zed crashed, standard input reaches its end
-  serve({ name: 'img2iterm-theme', version: '1.0.0', onClose: shutdown });
+  serve({ name: 'matiz-theme', version: '1.0.0', onClose: shutdown });
   process.on('SIGTERM', shutdown);
   process.on('SIGINT', shutdown);
 

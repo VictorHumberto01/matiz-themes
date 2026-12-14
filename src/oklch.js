@@ -1,5 +1,5 @@
 // OKLab / OKLCH conversions (Björn Ottosson) and contrast helpers, the same
-// perceptual space img2iterm works in
+// perceptual space matiz works in
 'use strict';
 
 const toLinear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);

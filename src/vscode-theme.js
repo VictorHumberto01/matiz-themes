@@ -259,7 +259,7 @@ function workbenchColors(s) {
     'merge.incomingHeaderBackground': alpha(status.info, 0.4),
     'merge.incomingContentBackground': alpha(status.info, 0.15),
 
-    // Integrated terminal: the exact img2iterm palette
+    // Integrated terminal: the exact matiz palette
     'terminal.background': sf.base,
     'terminal.foreground': text.primary,
     'terminalCursor.foreground': s.cursor,
@@ -361,13 +361,13 @@ function tokenColors(s) {
     const fs = fontStyle(style);
     if (fs) settings.fontStyle = fs;
     else if (role !== 'punctuation' && role !== 'variable') settings.fontStyle = '';
-    return { name: `img2iterm ${role}`, scope, settings };
+    return { name: `matiz ${role}`, scope, settings };
   });
   rules.push(
-    { name: 'img2iterm inserted', scope: ['markup.inserted'], settings: { foreground: s.status.added } },
-    { name: 'img2iterm deleted', scope: ['markup.deleted'], settings: { foreground: s.status.deleted } },
-    { name: 'img2iterm changed', scope: ['markup.changed'], settings: { foreground: s.status.modified } },
-    { name: 'img2iterm invalid', scope: ['invalid', 'invalid.illegal'], settings: { foreground: s.status.error, fontStyle: 'underline' } },
+    { name: 'matiz inserted', scope: ['markup.inserted'], settings: { foreground: s.status.added } },
+    { name: 'matiz deleted', scope: ['markup.deleted'], settings: { foreground: s.status.deleted } },
+    { name: 'matiz changed', scope: ['markup.changed'], settings: { foreground: s.status.modified } },
+    { name: 'matiz invalid', scope: ['invalid', 'invalid.illegal'], settings: { foreground: s.status.error, fontStyle: 'underline' } },
   );
   return rules;
 }
