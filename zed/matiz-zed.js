@@ -48,7 +48,7 @@ function parseOptions() {
       saturation: { type: 'string', short: 's', default: '1.6' },
       spacing: { type: 'string', default: '45' },
       opacity: { type: 'string', default: '1' },
-      Matiz: { type: 'string' },
+      matiz: { type: 'string' },
       watch: { type: 'boolean', short: 'w' },
       recheck: { type: 'string', default: '0' },
       help: { type: 'boolean', short: 'h' },
